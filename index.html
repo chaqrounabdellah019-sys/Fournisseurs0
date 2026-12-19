@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SORBA · Tableau de Bord Fournisseurs — Casablanca v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#F4F5F7; --card:#FFFFFF; --ink:#0F172A; --ink-2:#334155; --muted:#64748B;
+  --line:#E2E8F0; --line-soft:#F1F5F9; --nav:#0F172A;
+  --blue:#3B82F6; --green:#10B981; --amber:#F59E0B; --red:#EF4444;
+  --purple:#8B5CF6; --cyan:#06B6D4; --pink:#EC4899; --wa:#25D366;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px;min-height:100vh;}
+
+/* ============ HEADER ============ */
+.header{background:var(--nav);color:#fff;padding:14px 20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15);}
+.header-inner{max-width:1600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:32px;height:32px;background:var(--wa);color:var(--nav);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;border-radius:8px;flex-shrink:0;}
+.brand-text h1{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;}
+.brand-text p{font-size:.65rem;color:#94A3B8;letter-spacing:.03em;margin-top:1px;}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.btn{padding:8px 14px;border-radius:8px;font-size:.76rem;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:#2563EB;}
+.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.2);}
+.btn-ghost:hover{background:rgba(255,255,255,.1);}
+.btn-wa{background:var(--wa);color:#0F172A;}
+.btn-wa:hover{background:#1fba5a;}
+
+/* ============ STATS ============ */
+.stats-wrap{background:#fff;border-bottom:1px solid var(--line);}
+.stats{max-width:1600px;margin:0 auto;padding:12px 20px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.stat{background:var(--line-soft);border-radius:10px;padding:10px 12px;border:1px solid var(--line);}
+.stat-label{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:3px;display:block;}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;color:var(--ink);line-height:1;}
+
+/* ============ QUICK GUIDE ============ */
+.guide{max-width:1600px;margin:0 auto;padding:10px 20px 0;}
+.guide-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;color:var(--muted);cursor:pointer;background:none;border:none;font-family:inherit;padding:4px 0;}
+.guide-toggle:hover{color:var(--ink);}
+.guide-body{font-size:.76rem;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:6px;display:none;line-height:1.6;}
+.guide-body.open{display:block;}
+.guide-body strong{color:var(--blue);}
+
+/* ============ VIEWS ============ */
+.view{display:none;animation:fadeIn .3s ease;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ============ LANDING ============ */
+.landing{max-width:1400px;margin:0 auto;padding:24px 20px 60px;}
+.landing-header{text-align:center;margin-bottom:24px;}
+.landing-eyebrow{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.2em;font-weight:700;margin-bottom:8px;}
+.landing-title{font-size:clamp(1.5rem,4vw,2.4rem);font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.1;margin-bottom:8px;}
+.landing-title em{font-style:italic;color:var(--blue);font-weight:700;}
+.landing-sub{font-size:.88rem;color:var(--muted);max-width:560px;margin:0 auto;line-height:1.6;}
+
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.cat-card{background:#fff;border-radius:14px;border:1px solid var(--line);padding:20px 18px;cursor:pointer;transition:all .25s cubic-bezier(.25,.46,.45,.94);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;}
+.cat-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:4px;background:var(--cat-color,var(--blue));transform:scaleX(0);transform-origin:left;transition:transform .35s ease;}
+.cat-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.12);border-color:transparent;}
+.cat-card:hover::before{transform:scaleX(1);}
+.cat-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.cat-icon{width:46px;height:46px;border-radius:12px;background:var(--cat-bg,#EFF6FF);color:var(--cat-color,var(--blue));display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .3s ease;}
+.cat-card:hover .cat-icon{transform:scale(1.08) rotate(-4deg);}
+.cat-icon svg{width:22px;height:22px;}
+.cat-count{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:800;color:var(--ink);line-height:1;letter-spacing:-.03em;}
+.cat-count-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-top:2px;text-align:right;}
+.cat-name{font-size:1.15rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15;}
+.cat-desc{font-size:.78rem;color:var(--muted);line-height:1.5;flex:1;}
+.cat-cta{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;color:var(--cat-color,var(--blue));text-transform:uppercase;letter-spacing:.06em;padding-top:6px;}
+.cat-cta svg{width:13px;height:13px;transition:transform .25s ease;}
+.cat-card:hover .cat-cta svg{transform:translateX(4px);}
+
+.cat-card[data-cat="caps"]{--cat-color:#1E40AF;--cat-bg:#DBEAFE;}
+.cat-card[data-cat="embroidery"]{--cat-color:#BE185D;--cat-bg:#FCE7F3;}
+.cat-card[data-cat="packaging"]{--cat-color:#B45309;--cat-bg:#FEF3C7;}
+.cat-card[data-cat="trims"]{--cat-color:#6D28D9;--cat-bg:#EDE9FE;}
+.cat-card[data-cat="fabric"]{--cat-color:#065F46;--cat-bg:#D1FAE5;}
+
+/* ============ GLOBAL SEARCH ON LANDING ============ */
+.gsearch-wrap{max-width:720px;margin:0 auto 28px;position:relative;}
+.gsearch-wrap input{width:100%;padding:13px 16px 13px 42px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:.9rem;font-family:inherit;color:var(--ink);transition:all .2s;box-shadow:0 2px 8px rgba(15,23,42,.04);}
+.gsearch-wrap input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(59,130,246,.12);}
+.gsearch-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none;}
+.gsearch-wrap .clear-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--line-soft);border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;color:var(--muted);font-size:.9rem;display:none;align-items:center;justify-content:center;}
+.gsearch-wrap .clear-btn.show{display:flex;}
+
+/* ============ SUPPLIER VIEW ============ */
+.supplier-view{max-width:1600px;margin:0 auto;padding:16px 20px 60px;}
+.back-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:9px;font-size:.78rem;font-weight:700;color:var(--ink);cursor:pointer;transition:all .2s;font-family:inherit;}
+.back-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+.back-btn svg{width:13px;height:13px;}
+.view-title{font-size:1.3rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;display:flex;align-items:center;gap:10px;}
+.view-title-count{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;color:var(--muted);background:var(--line-soft);padding:3px 9px;border-radius:7px;}
+
+/* Filters */
+.filters-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:12px;}
+#search{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:.82rem;font-family:inherit;background:var(--line-soft);color:var(--ink);transition:all .2s;}
+#search:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.1);}
+.filter-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.filter-label{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;white-space:nowrap;}
+.pills{display:flex;gap:4px;flex-wrap:wrap;}
+.pill{padding:4px 10px;background:var(--line-soft);border:1px solid var(--line);border-radius:999px;font-size:.68rem;font-weight:700;color:var(--ink-2);cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap;}
+.pill:hover{background:var(--line);}
+.pill.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.pill[data-tier="A"].active{background:#16A34A;border-color:#16A34A;}
+.pill[data-tier="B"].active{background:#3B82F6;border-color:#3B82F6;}
+.pill[data-tier="C"].active{background:#F59E0B;border-color:#F59E0B;}
+.pill[data-tier="D"].active{background:#EF4444;border-color:#EF4444;}
+.pill[data-tier="F"].active{background:#6B7280;border-color:#6B7280;}
+.pill[data-status="new"].active{background:#475569;border-color:#475569;}
+.pill[data-status="contacted"].active{background:#3B82F6;border-color:#3B82F6;}
+.pill[data-status="sample-requested"].active{background:#8B5CF6;border-color:#8B5CF6;}
+.pill[data-status="sample-received"].active{background:#06B6D4;border-color:#06B6D4;}
+.pill[data-status="quoted"].active{background:#F59E0B;border-color:#F59E0B;}
+.pill[data-status="ordered"].active{background:#10B981;border-color:#10B981;}
+.pill[data-status="rejected"].active{background:#EF4444;border-color:#EF4444;}
+.pill[data-fav="fav"].active{background:#F59E0B;border-color:#F59E0B;color:#fff;}
+#zoneSelect{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:.72rem;font-family:inherit;background:#fff;color:var(--ink);cursor:pointer;max-width:160px;}
+#zoneSelect:focus{outline:none;border-color:var(--blue);}
+
+.result-count{font-size:.74rem;color:var(--muted);margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+.result-count strong{color:var(--ink);}
+
+/* ============ GRID & CARDS ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .2s;border-left:4px solid var(--line);position:relative;}
+.card:hover{box-shadow:0 8px 24px rgba(15,23,42,.08);}
+.card[data-status="contacted"]{border-left-color:var(--blue);}
+.card[data-status="sample-requested"]{border-left-color:var(--purple);}
+.card[data-status="sample-received"]{border-left-color:var(--cyan);}
+.card[data-status="quoted"]{border-left-color:var(--amber);}
+.card[data-status="ordered"]{border-left-color:var(--green);}
+.card[data-status="rejected"]{border-left-color:var(--red);opacity:.72;}
+.card.confirmed{background:linear-gradient(135deg,#F0FDF4 0%,#FFFFFF 100%);border-left-color:var(--green);}
+
+.card-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.tier-badge{padding:3px 8px;border-radius:6px;font-size:.6rem;font-weight:800;color:#fff;white-space:nowrap;letter-spacing:.02em;text-transform:uppercase;}
+.tier-A{background:#16A34A;}
+.tier-B{background:#3B82F6;}
+.tier-C{background:#F59E0B;}
+.tier-D{background:#EF4444;}
+.tier-F{background:#6B7280;}
+.zone-chip{padding:3px 8px;border-radius:6px;font-size:.6rem;font-weight:700;background:var(--line-soft);color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;}
+.confirmed-badge{padding:3px 8px;border-radius:6px;font-size:.58rem;font-weight:800;background:var(--green);color:#fff;text-transform:uppercase;letter-spacing:.04em;}
+.fav-btn{margin-left:auto;background:none;border:none;cursor:pointer;font-size:1.1rem;line-height:1;padding:2px 4px;transition:transform .15s;filter:grayscale(1);opacity:.4;}
+.fav-btn:hover{transform:scale(1.15);opacity:.7;}
+.fav-btn.active{filter:none;opacity:1;}
+
+.card-name{font-size:1.05rem;font-weight:800;color:var(--ink);line-height:1.2;letter-spacing:-.01em;}
+.card-specialty{font-size:.76rem;color:var(--ink-2);line-height:1.45;}
+.card-address{font-size:.72rem;color:var(--muted);display:flex;gap:5px;align-items:flex-start;line-height:1.45;padding:7px 9px;background:var(--line-soft);border-radius:7px;}
+.card-address svg{width:12px;height:12px;flex-shrink:0;margin-top:2px;color:var(--red);}
+
+/* Contact buttons */
+.contact-row{display:flex;gap:4px;flex-wrap:wrap;}
+.contact-btn{display:inline-flex;align-items:center;gap:3px;padding:6px 9px;border-radius:6px;font-size:.68rem;font-weight:700;text-decoration:none;transition:all .15s;border:1px solid transparent;white-space:nowrap;}
+.contact-btn svg{width:11px;height:11px;}
+.btn-wa-c{background:#DCFCE7;color:#166534;}
+.btn-wa-c:hover{background:#BBF7D0;}
+.btn-call{background:#E0E7FF;color:#3730A3;}
+.btn-call:hover{background:#C7D2FE;}
+.btn-email{background:#FEE2E2;color:#991B1B;}
+.btn-email:hover{background:#FECACA;}
+.btn-web{background:#CFFAFE;color:#155E75;}
+.btn-web:hover{background:#A5F3FC;}
+.btn-ig{background:#FCE7F3;color:#9D174D;}
+.btn-ig:hover{background:#FBCFE8;}
+.btn-maps{background:#FEF3C7;color:#92400E;}
+.btn-maps:hover{background:#FDE68A;}
+
+.phone-list{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;padding:6px 9px;background:var(--line-soft);border-radius:6px;word-break:break-word;}
+.phone-list strong{color:var(--ink);font-weight:600;}
+.card-notes{background:#F8FAFC;padding:8px 10px;border-radius:7px;font-size:.72rem;color:var(--ink-2);line-height:1.45;border-left:3px solid var(--blue);}
+
+/* Editable fields */
+.editable{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.field{display:flex;flex-direction:column;gap:3px;}
+.field-full{grid-column:1/-1;}
+.field label{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;}
+.field input,.field select,.field textarea{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:.76rem;font-family:inherit;background:#fff;color:var(--ink);transition:border-color .15s;width:100%;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.1);}
+.field textarea{resize:vertical;min-height:38px;font-size:.74rem;}
+.field select{cursor:pointer;}
+
+.status-select.status-new{border-color:var(--line);}
+.status-select.status-contacted{border-color:var(--blue);background:#EFF6FF;}
+.status-select.status-sample-requested{border-color:var(--purple);background:#F5F3FF;}
+.status-select.status-sample-received{border-color:var(--cyan);background:#CFFAFE;}
+.status-select.status-quoted{border-color:var(--amber);background:#FFFBEB;}
+.status-select.status-ordered{border-color:var(--green);background:#ECFDF5;}
+.status-select.status-rejected{border-color:var(--red);background:#FEF2F2;}
+
+.confirm-btn{padding:9px;border-radius:8px;font-size:.72rem;font-weight:700;font-family:inherit;cursor:pointer;background:var(--line-soft);color:var(--ink-2);border:1px solid var(--line);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px;text-transform:uppercase;letter-spacing:.04em;}
+.confirm-btn:hover{background:var(--line);}
+.confirm-btn.confirmed{background:var(--green);color:#fff;border-color:var(--green);}
+.confirm-btn.confirmed:hover{background:#059669;}
+
+/* Empty state */
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted);}
+.empty h3{font-size:1rem;margin-bottom:6px;color:var(--ink);font-weight:700;}
+.empty p{font-size:.8rem;}
+
+/* Footer */
+.footer{padding:20px;text-align:center;font-size:.68rem;color:var(--muted);border-top:1px solid var(--line);background:#fff;font-family:'JetBrains Mono',monospace;}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:11px 18px;border-radius:9px;font-size:.78rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(120px);opacity:0;transition:all .3s;z-index:1000;display:flex;align-items:center;gap:7px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-ok{background:var(--green);}
+.toast-err{background:var(--red);}
+
+/* ============ MODAL ============ */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:24px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:modalIn .25s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.modal-head h3{font-size:1.1rem;font-weight:800;color:var(--ink);}
+.modal-close{background:var(--line-soft);border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:1.1rem;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--line);color:var(--ink);}
+.modal-body{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-body .field-full{grid-column:1/-1;}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1024px){
+  .stats{grid-template-columns:repeat(3,1fr);}
+  .cat-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:768px){
+  .header{padding:10px 14px;}
+  .header-inner{gap:8px;}
+  .brand-text h1{font-size:.8rem;}
+  .brand-text p{font-size:.58rem;}
+  .header-actions{width:100%;}
+  .header-actions .btn{flex:1;justify-content:center;font-size:.68rem;padding:7px 9px;}
+  .stats{padding:10px 14px;grid-template-columns:repeat(2,1fr);gap:6px;}
+  .stat{padding:8px 9px;}
+  .stat-label{font-size:.52rem;}
+  .stat-value{font-size:1rem;}
+  .guide{padding:8px 14px 0;}
+  .guide-body{font-size:.7rem;padding:8px 11px;}
+  .landing{padding:16px 14px 50px;}
+  .landing-header{margin-bottom:18px;}
+  .landing-title{font-size:1.35rem;}
+  .landing-sub{font-size:.78rem;}
+  .gsearch-wrap{margin-bottom:20px;}
+  .gsearch-wrap input{padding:11px 14px 11px 38px;font-size:.84rem;}
+  .cat-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .cat-card{padding:14px 12px;gap:8px;border-radius:12px;}
+  .cat-icon{width:38px;height:38px;border-radius:10px;}
+  .cat-icon svg{width:18px;height:18px;}
+  .cat-count{font-size:1.3rem;}
+  .cat-count-label{font-size:.5rem;}
+  .cat-name{font-size:.88rem;}
+  .cat-desc{font-size:.66rem;line-height:1.4;}
+  .cat-cta{font-size:.62rem;padding-top:2px;}
+  .cat-cta svg{width:11px;height:11px;}
+  .supplier-view{padding:12px 10px 40px;}
+  .back-bar{gap:8px;margin-bottom:10px;}
+  .back-btn{padding:7px 11px;font-size:.72rem;}
+  .view-title{font-size:1.05rem;gap:6px;}
+  .view-title-count{font-size:.68rem;padding:2px 7px;}
+  .filters-bar{padding:9px 10px;gap:6px;}
+  #search{width:100%;flex:1 1 100%;font-size:.78rem;padding:7px 10px;}
+  .filter-group{width:100%;gap:4px;}
+  .filter-label{font-size:.54rem;}
+  .pill{font-size:.62rem;padding:4px 8px;}
+  #zoneSelect{max-width:100%;flex:1;font-size:.68rem;padding:5px 8px;}
+  .result-count{font-size:.68rem;margin-bottom:8px;}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .card{padding:10px;gap:7px;border-radius:11px;border-left-width:3px;}
+  .card-head{gap:4px;}
+  .tier-badge{font-size:.52rem;padding:2px 6px;}
+  .zone-chip{font-size:.52rem;padding:2px 6px;}
+  .confirmed-badge{font-size:.5rem;padding:2px 6px;}
+  .fav-btn{font-size:.95rem;}
+  .card-name{font-size:.82rem;line-height:1.15;}
+  .card-specialty{font-size:.64rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .card-address{font-size:.6rem;padding:5px 7px;gap:4px;}
+  .card-address svg{width:10px;height:10px;}
+  .contact-row{gap:3px;}
+  .contact-btn{font-size:.58rem;padding:4px 6px;gap:2px;}
+  .contact-btn svg{width:9px;height:9px;}
+  .contact-btn .btn-label{display:none;}
+  .phone-list{font-size:.58rem;padding:4px 6px;}
+  .card-notes{font-size:.6rem;padding:5px 7px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .editable{grid-template-columns:1fr;gap:5px;}
+  .field-full{grid-column:1;}
+  .field label{font-size:.52rem;}
+  .field input,.field select,.field textarea{font-size:.68rem;padding:5px 7px;}
+  .field textarea{min-height:32px;}
+  .confirm-btn{font-size:.64rem;padding:7px;}
+  .footer{padding:16px;font-size:.6rem;}
+  .modal{padding:18px;border-radius:14px;}
+  .modal-head h3{font-size:.98rem;}
+  .modal-body{grid-template-columns:1fr;}
+  .toast{left:12px;right:12px;bottom:12px;font-size:.74rem;padding:10px 14px;}
+}
+@media (max-width:400px){
+  .cat-grid{grid-template-columns:repeat(2,1fr);gap:8px;}
+  .cat-card{padding:12px 10px;}
+  .cat-icon{width:34px;height:34px;}
+  .cat-icon svg{width:16px;height:16px;}
+  .cat-name{font-size:.8rem;}
+  .card{padding:8px;gap:6px;}
+  .card-name{font-size:.76rem;}
+  .contact-btn{font-size:.54rem;padding:3px 5px;}
+  .grid{gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">S</span>
+      <div class="brand-text">
+        <h1>SORBA · Fournisseurs</h1>
+        <p>Casablanca — 100 fournisseurs vérifiés</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-wa" id="addBtn">＋ Ajouter</button>
+      <button class="btn btn-primary" id="exportBtn">📥 CSV</button>
+      <button class="btn btn-ghost" id="backupBtn">💾 JSON</button>
+      <button class="btn btn-ghost" id="restoreBtn">📂 Charger</button>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats-wrap">
+  <div class="stats">
+    <div class="stat"><span class="stat-label">Total</span><span class="stat-value" id="statTotal">100</span></div>
+    <div class="stat"><span class="stat-label">Contactés</span><span class="stat-value" id="statContacted">0</span></div>
+    <div class="stat"><span class="stat-label">Échant.</span><span class="stat-value" id="statSampleReq">0</span></div>
+    <div class="stat"><span class="stat-label">Devis</span><span class="stat-value" id="statQuoted">0</span></div>
+    <div class="stat"><span class="stat-label">Confirmés</span><span class="stat-value" id="statConfirmed">0</span></div>
+  </div>
+</div>
+
+<!-- QUICK GUIDE -->
+<div class="guide">
+  <button class="guide-toggle" id="guideToggle">💡 Guide rapide <span id="guideArrow">▸</span></button>
+  <div class="guide-body" id="guideBody">
+    <strong>1.</strong> Choisissez une catégorie ou un quartier → <strong>2.</strong> Envoyez un message WhatsApp pré-rempli → <strong>3.</strong> Notez le prix / MOQ et validez.
+  </div>
+</div>
+
+<!-- ============================================
+     VUE 1 — CATÉGORIES (LANDING)
+============================================ -->
+<div class="view active" id="view-categories">
+  <div class="landing">
+    <div class="landing-header">
+      <div class="landing-eyebrow">Sélectionnez une catégorie</div>
+      <h2 class="landing-title">Explorez les <em>fournisseurs</em> par catégorie</h2>
+      <p class="landing-sub">100 fournisseurs vérifiés à Casablanca, répartis en 5 familles. Cliquez sur une catégorie ou recherchez directement.</p>
+    </div>
+    <div class="gsearch-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="globalSearch" placeholder="Rechercher un fournisseur, un quartier, une spécialité...">
+      <button class="clear-btn" id="globalClear">✕</button>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</div>
+
+<!-- ============================================
+     VUE 2 — FOURNISSEURS
+============================================ -->
+<div class="view" id="view-suppliers">
+  <div class="supplier-view">
+    <div class="back-bar">
+      <button class="back-btn" id="backBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Catégories
+      </button>
+      <div class="view-title">
+        <span id="viewTitleText">Catégorie</span>
+        <span class="view-title-count" id="viewTitleCount">0</span>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <input type="search" id="search" placeholder="Rechercher...">
+      <div class="filter-group">
+        <span class="filter-label">Niveau</span>
+        <div class="pills" id="tierPills">
+          <button class="pill active" data-tier="all">Tous</button>
+          <button class="pill" data-tier="A">Top</button>
+          <button class="pill" data-tier="B">Perso</button>
+          <button class="pill" data-tier="C">À qual.</button>
+          <button class="pill" data-tier="D">Limité</button>
+          <button class="pill" data-tier="F">Tissus</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Statut</span>
+        <div class="pills" id="statusPills">
+          <button class="pill active" data-status="all">Tous</button>
+          <button class="pill" data-status="new">Nouveau</button>
+          <button class="pill" data-status="contacted">Contacté</button>
+          <button class="pill" data-status="sample-requested">Échant.</button>
+          <button class="pill" data-status="quoted">Devis</button>
+          <button class="pill" data-status="ordered">Commandé</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Quartier</span>
+        <select id="zoneSelect"><option value="all">Tous</option></select>
+      </div>
+      <div class="filter-group">
+        <div class="pills">
+          <button class="pill" id="favFilterBtn" data-fav="fav">⭐ Favoris</button>
+          <button class="pill" id="confirmedFilterBtn" data-confirmed="true">✓ Confirmés</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-count"><strong id="resultCount">0</strong> fournisseur(s)</div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  SORBA · Tableau de Bord Fournisseurs v2 — 100 fournisseurs B2B Casablanca · Données vérifiées
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ADD SUPPLIER MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Ajouter un fournisseur</h3>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field field-full"><label>Nom *</label><input id="mName" placeholder="Ex : Atelier Caps"></div>
+      <div class="field"><label>Catégorie</label><select id="mCat"><option value="caps">Casquettes</option><option value="embroidery">Broderie</option><option value="packaging">Emballage</option><option value="trims">Mercerie</option><option value="fabric">Tissus</option></select></div>
+      <div class="field"><label>Niveau</label><select id="mTier"><option value="A">Top Fabricant</option><option value="B">Personnalisation</option><option value="C">À qualifier</option><option value="D">Limité</option><option value="F">Tissus</option></select></div>
+      <div class="field field-full"><label>Spécialité</label><input id="mSpec" placeholder="Ex : Casquettes brodées"></div>
+      <div class="field field-full"><label>Adresse</label><input id="mAddr" placeholder="Adresse complète"></div>
+      <div class="field"><label>Quartier</label><input id="mZone" placeholder="Ex : Derb Omar"></div>
+      <div class="field"><label>Téléphone</label><input id="mPhone" placeholder="+212..."></div>
+      <div class="field"><label>Email</label><input id="mEmail" placeholder="contact@..."></div>
+      <div class="field"><label>Site Web</label><input id="mWeb" placeholder="exemple.ma"></div>
+      <div class="field field-full"><label>Notes</label><textarea id="mNotes" rows="2" placeholder="Notes..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modalCancel" style="background:var(--line-soft);color:var(--ink);">Annuler</button>
+      <button class="btn btn-primary" id="modalSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     FIREBASE SCRIPT
+============================================ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, writeBatch, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBQX8H9Vy6LwM-d1kGMNRzKGTkBa8Kl4TM",
+    authDomain: "sorba-sourcing.firebaseapp.com",
+    projectId: "sorba-sourcing",
+    storageBucket: "sorba-sourcing.firebasestorage.app",
+    messagingSenderId: "1057266513868",
+    appId: "1:1057266513868:web:243e752ba82b2aa736cf69"
+  };
+
+  let app, db;
+  try {
+    app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    window.__fbReady = true;
+  } catch(e) {
+    console.warn("Firebase init failed:", e);
+    window.__fbReady = false;
+  }
+
+  let saveTimers = {};
+  window.saveSupplierToCloud = async function(supplier, userData = {}) {
+    if (!db || !supplier?.id) return;
+    try {
+      await setDoc(doc(db, "sorba_suppliers", String(supplier.id)), {
+        ...supplier,
+        ...userData,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      if (typeof window.showCloudToast === 'function') window.showCloudToast("✓ Fiche complète sauvegardée sur Firebase");
+    } catch (err) {
+      console.error("Firebase supplier save error:", err);
+      if (typeof window.showCloudToast === 'function') window.showCloudToast("⚠️ Firebase refuse l’écriture — vérifiez les règles Firestore", true);
+    }
+  };
+
+  window.seedSupplierDirectoryToCloud = async function(suppliers, userDataById) {
+    if (!db || !suppliers?.length || localStorage.getItem('sorba_firebase_directory_v2') === 'done') return;
+    const batch = writeBatch(db);
+    suppliers.forEach(supplier => {
+      const userData = userDataById[supplier.id] || {};
+      batch.set(doc(db, "sorba_suppliers", String(supplier.id)), {
+        ...supplier,
+        moq: userData.moq || '', price: userData.price || '', status: userData.status || 'new',
+        confirmed: !!userData.confirmed, userNotes: userData.userNotes || '', favorite: !!userData.favorite,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+    });
+    try {
+      await batch.commit();
+      localStorage.setItem('sorba_firebase_directory_v2', 'done');
+      if (typeof window.showCloudToast === 'function') window.showCloudToast("✓ Répertoire complet sauvegardé sur Firebase");
+    } catch (err) {
+      console.error("Firebase directory sync error:", err);
+      if (typeof window.showCloudToast === 'function') window.showCloudToast("⚠️ Répertoire non sauvegardé — vérifiez les règles Firestore", true);
+    }
+  };
+
+  window.saveFieldToCloud = function(supplierId, field, value) {
+    if (!db) return;
+    const key = supplierId + '_' + field;
+    clearTimeout(saveTimers[key]);
+    saveTimers[key] = setTimeout(async () => {
+      try {
+        const docRef = doc(db, "sorba_suppliers", String(supplierId));
+        await setDoc(docRef, { [field]: value, updatedAt: new Date().toISOString() }, { merge: true });
+        if (typeof window.showCloudToast === 'function') window.showCloudToast("✓ Sauvegardé sur Firebase");
+      } catch (err) {
+        console.error("Firebase save error:", err);
+        if (typeof window.showCloudToast === 'function') window.showCloudToast("⚠️ Erreur de connexion", true);
+      }
+    }, 600);
+  };
+
+  if (db) {
+    onSnapshot(collection(db, "sorba_suppliers"), (snapshot) => {
+      snapshot.forEach((docSnap) => {
+        if (typeof window.applyCloudData === 'function') {
+          window.applyCloudData(docSnap.id, docSnap.data());
+        }
+      });
+    }, (err) => {
+      console.error("Firebase read error:", err);
+      if (typeof window.showCloudToast === 'function') window.showCloudToast("⚠️ Lecture Firebase refusée — vérifiez les règles Firestore", true);
+    });
+  }
+
+  window.showCloudToast = function(msg, isErr = false) {
+    let el = document.getElementById("fb-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "fb-toast";
+      el.style.cssText = "position:fixed;bottom:20px;left:20px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;color:#fff;z-index:9999;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.2);";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.background = isErr ? "#EF4444" : "#10B981";
+    el.style.opacity = "1";
+    setTimeout(() => { el.style.opacity = "0"; }, 2000);
+  };
+</script>
+
+<!-- ============================================
+     MAIN SCRIPT
+============================================ -->
+<script>
+// ============================================
+// CATEGORIES CONFIG
+// ============================================
+const CATEGORIES = {
+  caps: { name:'Casquettes & Chapellerie', desc:'Fabricants, ateliers et grossistes spécialisés en casquettes et couvre-chefs sur-mesure.',
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0v1H4v-1z"/><path d="M2 18h20"/><path d="M8 15V9"/><path d="M16 15V9"/></svg>' },
+  embroidery: { name:'Ateliers de Broderie', desc:'Broderie industrielle, piquage numérique, broderie 3D et personnalisation.',
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>' },
+  packaging: { name:'Imprimeries & Emballage', desc:'Boîtes rigides sur-mesure, dorure à chaud, sacs kraft et packaging de luxe.',
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>' },
+  trims: { name:'Mercerie, Étiquettes & Cuir', desc:'Étiquettes tissées, cuir véritable, bouclerie et accessoires pour finitions.',
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' },
+  fabric: { name:'Grossistes Tissus', desc:'Coton lourd, gabardine, velours côtelé, suède synthétique — matière première.',
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>' }
+};
+
+const TIER_LABELS = { A:'Top Fabricant', B:'Personnalisation', C:'À qualifier', D:'Limité', F:'Tissus' };
+
+// ============================================
+// DATA — 100 SUPPLIERS (FULL, NO TRUNCATION)
+// ============================================
+const SUPPLIERS = [
+  // ============ CAPS (35) ============
+  {id:'casa-caps-nabil', name:'Casa Caps Nabil', cat:'caps', spec:'Atelier de confection sur-mesure (Casquettes & Bonnets)', addr:'Lot Meriem, Av. Abi Houraira, 12 Rue 2, Casablanca', zone:'Derb Omar', phones:['+212668126631'], emails:[], web:null, ig:null, tier:'A', notes:'Atelier dédié à la chapellerie (coupe, couture, broderie) pour marques et grossistes.'},
+  {id:'top-casquettes', name:'Top Casquettes', cat:'caps', spec:'Fabricant & Grossiste (Chapellerie & Casquettes)', addr:'Hay El Baraka (Ben M\'Sik), Lot 498, Moulay Rachid / Sidi Othmane, 20700 Casablanca', zone:'Ben M\'Sik / Sidi Othmane', phones:['+212522723512','+212522727435'], emails:[], web:'topcasquettes.ma', ig:null, tier:'A', notes:'SARL depuis 2003. Le plus ancien fabricant de casquettes dédié. MOQ non publié. ICE 000039601000004.'},
+  {id:'atll', name:'ATLL Confection Textile', cat:'caps', spec:'Atelier de confection sur-mesure (casquettes & prêt-à-porter)', addr:'Ateliers Aïn Sebaâ & Sidi Moumen, Casablanca (rue non publiée)', zone:'Aïn Sebaâ / Sidi Moumen', phones:['+212669915883'], emails:['hello@confectiontextilemaroc.pro'], web:'confectiontextilemaroc.pro', ig:null, tier:'D', notes:'MOQ ~200 pcs/modèle. Page casquettes "en pause" — confirmer disponibilité. Lun-ven 8h30-18h, sam 9h-13h. Broderie 3D sur demande.'},
+  {id:'jfactory', name:'JFactory (SLT)', cat:'caps', spec:'Fabricant & Grossiste (Casquettes, Textile & Objets Publicitaires)', addr:'Hay Salam, Bloc A, Atelier N°2, Zone Industrielle Moulay Rachid, Casablanca', zone:'Moulay Rachid', phones:['+212520146810','+212600101089','+212660894578'], emails:['contact@jfactory.ma'], web:'jfactory.ma', ig:'@jfactorybyslt', tier:'A', notes:'Production industrielle avec workflow échantillon → livraison. Casquettes promotionnelles et de marque.'},
+  {id:'atelier-coupe-cousu', name:'Atelier Coupé Cousu', cat:'caps', spec:'Atelier de confection textile & accessoires sur-mesure', addr:'Lot 108, Hay Moulay Rachid (Zone Industrielle), Casablanca', zone:'Moulay Rachid', phones:['+212663060114'], emails:['kc@ateliercoupecousu.ma','ateliercoupecousuofficiel@gmail.com'], web:'ateliercoupecousu.ma', ig:'@ateliercoupecousu', tier:'C', notes:'Studio de design intégré. Petites et moyennes séries. Casquette non citée explicitement.'},
+  {id:'style-generation', name:'Style Génération', cat:'caps', spec:'Fabricant & Grossiste (Casquettes & Textile Pro)', addr:'16 Angle Route de Rabat & Bd Chefchaouni, Rés. Chabab, Bloc 14, Imm. B N°3, Aïn Sebaâ, 20500 Casablanca', zone:'Aïn Sebaâ', phones:['+212522353537','+212677041005','+212678551137'], emails:['contact@stylegeneration.ma'], web:'stylegeneration.ma', ig:null, tier:'A', notes:'Fabrication de casquettes personnalisées et promotionnelles dans le pôle industriel d\'Aïn Sebaâ.'},
+  {id:'provetex', name:'Provetex', cat:'caps', spec:'Fabricant textile & accessoires personnalisés', addr:'Piste Aïn Borja N°1, 1er Étage, Beausite, Aïn Sebaâ, 20250 Casablanca', zone:'Aïn Sebaâ', phones:['+212522630935','+212668452569','+212661637407'], emails:['directioncommerciale@provetex.ma'], web:'provetex.ma', ig:null, tier:'A', notes:'Production 100% locale à Aïn Sebaâ avec broderie et personnalisation intégrées.'},
+  {id:'creations-k2r', name:'Créations K2R', cat:'caps', spec:'Fabricant & Grossiste (Casquettes, Uniformes & Coiffes)', addr:'64 Rue Moha Ou Hamou, Derb Omar / Maârif Ext., 20000 Casablanca', zone:'Derb Omar / Maârif', phones:['+212522987925','+212661187938'], emails:[], web:'creationsk2r.ma', ig:null, tier:'A', notes:'SARL structurée (capital 3M MAD). Casquettes administratives, militaires et de travail.'},
+  {id:'kadipro', name:'KadiPro', cat:'caps', spec:'Grossiste & Fabricant (Casquettes & Vêtements Pro)', addr:'43 Avenue Houmane El Fatouaki, Derb Omar / Horloge, Casablanca', zone:'Derb Omar', phones:['+212522228309','+212663871750'], emails:['contact@kadipro.ma','vetementkadipro@gmail.com'], web:'kadipro.ma', ig:null, tier:'B', notes:'Grossiste en casquettes vierges et de marque. Galerie casquettes.'},
+  {id:'designo', name:'Designo', cat:'caps', spec:'Entité industrielle textile (Confection publicitaire & casquettes)', addr:'66 Allée des Sophoras, Oukacha (Aïn Sebaâ), 20580 Casablanca', zone:'Aïn Sebaâ', phones:['+212522753132','+212522748586','+212522740194','+212661535629','+212661857163'], emails:[], web:null, ig:null, tier:'A', notes:'10-19 employés, SARL fondée 2011. Deux annuaires donnent des adresses différentes (même RC/ICE) — demander laquelle est l\'atelier. Casquette listée.'},
+  {id:'casquette-style', name:'Casquette Style', cat:'caps', spec:'Spécialiste Casquettes (Fabrication / Gros)', addr:'4 Rue 3, Lot Hamra 2, Aïn Chock, 20000 Casablanca', zone:'Aïn Chock', phones:[], emails:[], web:null, ig:null, tier:'B', notes:'SARL à associé unique, 2018. Ne précise pas si elle traite les vierges.'},
+  {id:'bar-a-textile', name:'Le Bar à Textile (Busan Corp)', cat:'caps', spec:'Atelier personnalisation textile & fournisseur casquettes', addr:'26 Rue Lahcen El Basri, Centre-Ville, 20000 Casablanca', zone:'Centre-Ville', phones:['+212661219190','+212665762403'], emails:['contact@baratextile.com'], web:'baratextile.com', ig:'@baratextile', tier:'B', notes:'Laboratoire B2B haut de gamme (4.9/5). Petites séries et prototypes. Tarifs dégressifs. Pas de minimum annoncé pour créateurs.'},
+  {id:'good-uniforme', name:'Good Uniforme', cat:'caps', spec:'Fabricant & Grossiste (Textile Pro & Casquettes brodées)', addr:'285 Rue Mostafa El Maani (Mers Sultan) / 25 Rue Jebala (Bourgogne), Casablanca', zone:'Mers Sultan / Bourgogne', phones:['+212522471285','+212661456751'], emails:['contact@gooduniforme.ma','gooduniforme@gmail.com'], web:'gooduniforme.ma', ig:null, tier:'B', notes:'Casquettes brodées confirmées. 3D non mentionnée. MOQ sur devis. Exemple : 40 DH/casquette. Devis sous 48h.'},
+  {id:'nabatex', name:'Nabatex', cat:'caps', spec:'Grossiste & Personnalisation (Casquettes & EPI)', addr:'Zone Industrielle (Aïn Sebaâ / Hay Mohammadi), 20400 Casablanca', zone:'Aïn Sebaâ / Hay Mohammadi', phones:['+212660300800'], emails:[], web:'nabatex.ma', ig:null, tier:'B', notes:'Fournit casquettes en gros personnalisables. Fournit des maquettes digitales avant production.'},
+  {id:'ink-and-fabrik', name:'Ink and Fabrik', cat:'caps', spec:'Fournisseur B2B (Casquettes & Textile Personnalisé)', addr:'Lotis Soloma 2, Mag N°3, Rue 5 (2e Étage), Casablanca', zone:'Casablanca', phones:['+212663804842'], emails:[], web:'inkandfabrik.com', ig:null, tier:'B', notes:'Vêtements d\'identité de marque, couvre-chefs promotionnels, vêtements de travail.'},
+  {id:'mustang-workwear', name:'Mustang Workwear', cat:'caps', spec:'Fabricant industriel (Vêtements pro & accessoires)', addr:'Zone Industrielle Ben M\'Sick, Lot 90, Sidi Othmane, Casablanca', zone:'Ben M\'Sick / Sidi Othmane', phones:['+212522726466'], emails:['infos@mustang.ma'], web:'mustang-workwear.com', ig:null, tier:'A', notes:'30+ ans d\'expérience. R&D, patronage, fabrication et branding complets en interne.'},
+  {id:'casquette-art-pro', name:'Casquette Art Pro', cat:'caps', spec:'Gros & fabrication chapeaux, casquettes, chéchias, broderie/sérigraphie', addr:'64 Av. Abdellah El Mediouni, 1er étage, appt 2, 20000 Casablanca', zone:'Centre-ville', phones:[], emails:[], web:null, ig:null, tier:'A', notes:'SARL AU créée en 2026. Très récente — demander des références.'},
+  {id:'chapeliere-du-maghreb', name:'La Chapelière du Maghreb', cat:'caps', spec:'Chapeaux de paille, casquettes promotionnelles, gants, maille', addr:'18 rue Attarmidi, Maârif, Casablanca', zone:'Maârif', phones:[], emails:[], web:null, ig:null, tier:'B', notes:'MOQ non précisé. Orienté articles promotionnels.'},
+  {id:'fezco-maroc', name:'Fezco Maroc', cat:'caps', spec:'Grossiste chapeaux / couvre-chefs', addr:'89 rue de Strasbourg, Derb Omar, 20080 Casablanca', zone:'Derb Omar', phones:[], emails:[], web:null, ig:null, tier:'A', notes:'Catégorie Telecontact "Chapeaux et coiffures (gros)". Types de casquettes non détaillés.'},
+  {id:'palais-du-chapeau', name:'Palais du Chapeau', cat:'caps', spec:'Grossiste chapeaux', addr:'Lot Elhamra II, lot 23, rue 9, Aïn Chock, 20470 Casablanca', zone:'Aïn Chock', phones:['+212522870016'], emails:[], web:null, ig:null, tier:'A', notes:'Vente en gros publiée. MOQ non publié.'},
+  {id:'nabate-yahya', name:'Nabate Yahya', cat:'caps', spec:'Conception et fabrication de casquettes, polos, chemises et EPI ; gros', addr:'Cité Aïn Chok, bloc 10, rue 168 n°28, Aïn Chok, 20470 Casablanca', zone:'Aïn Chock', phones:['+212639990026'], emails:[], web:null, ig:null, tier:'A', notes:'SARL. Effectif publié 50-99. MOQ non publié.'},
+  {id:'aryans', name:'ARYAN\'S (Aryans Jeans)', cat:'caps', spec:'Confection textile (pantalons, vêtements) + bonneterie (casquettes)', addr:'Bd Chefchaouni Km 10, Lot. Zakia – Hangar 3B, Ain Sebaâ – Hay Mohammadi', zone:'Aïn Sebaâ / Hay Mohammadi', phones:['+212522667940','+212522358727'], emails:['contact@aryans-jeans.com'], web:'aryans-jeans.com', ig:null, tier:'C', notes:'Casquette non explicite. Confection textile + bonneterie.'},
+  {id:'best-diffusion', name:'Best Diffusion', cat:'caps', spec:'Confection vêtements de travail, articles publicitaires, chapeaux et coiffures (gros)', addr:'37 Rue Oukhouane (ex Capitaine Portalis), Hay Raha – 20200 Casablanca', zone:'Hay Raha', phones:['+212522950696','+212522363386'], emails:['bestdiffusion@yahoo.fr'], web:null, ig:null, tier:'A', notes:'Confection vêtements de travail + chapeaux (gros).'},
+  {id:'sic-el-falah', name:'S.I.C. El Falah (Maille)', cat:'caps', spec:'Tricotage/bonneterie (maille fine), textiles professionnels', addr:'Bd Chechaoui – Route 110 Km 11,500 – QI Ain Sebaâ – 20600 Casablanca', zone:'Aïn Sebaâ', phones:['+212522662608','+212522662609'], emails:['loudqhiri@el-falah.com'], web:'el-falah.com', ig:null, tier:'C', notes:'Tricotage/bonneterie. Casquette non explicite.'},
+  {id:'qualiplus', name:'Qualiplus Uniformes', cat:'caps', spec:'Confection vêtements de travail et uniformes scolaires', addr:'332 Bd Brahim Roudani – 20100 Casablanca', zone:'Bd Brahim Roudani', phones:['+212522233601'], emails:['contact@qualiplus.ma'], web:null, ig:null, tier:'C', notes:'Confection vêtements de travail. Casquette non explicite.'},
+  {id:'mondial-dallas', name:'Mondial Dallas', cat:'caps', spec:'Casquettes personnalisées, broderie, impression et confection B2B', addr:'579–578 Hay Baraka, Moulay Rachid, Casablanca', zone:'Hay Baraka / Moulay Rachid', phones:['+212522723635','+212658545206'], emails:['Mondialdallas15@hotmail.com'], web:null, ig:null, tier:'B', notes:'Entreprises, marques et événements. MOQ non publié. Facebook & LinkedIn liés depuis le site.'},
+  {id:'clic-kado', name:'Clic Kado', cat:'caps', spec:'Fournisseur/distributeur casquettes personnalisées; broderie, transfert ou sérigraphie', addr:'N°7, 19 rue Ibn Al Hakam, 1er étage, Casablanca 20160', zone:'Casablanca', phones:['+212666038337','+212611600187'], emails:['contact@clic-kado.com'], web:null, ig:null, tier:'B', notes:'Casquettes microfibre/polyester (matière non premium).'},
+  {id:'kalmaz', name:'Kalmaz', cat:'caps', spec:'Casquette personnalisée, grandes séries et confection sur mesure', addr:'15 Bis, rue du Languedoc, quartier 2 Mars, 20360 Casablanca', zone:'Quartier 2 Mars', phones:['+212522472984','+212660480457','+212645299399'], emails:['contact@kalmaz.ma'], web:null, ig:null, tier:'B', notes:'Personnalisation affichée à partir de 65 MAD HT, dès 1 unité. Grandes séries et confection sur mesure sur demande.'},
+  {id:'preprint', name:'Preprint', cat:'caps', spec:'Casquette standard personnalisée, impression frontale', addr:'ZI Sidi Bernoussi–Aïn Sebaâ, Casablanca', zone:'Sidi Bernoussi', phones:['+212668403314'], emails:['contact@preprint.ma','devis.preprint@gmail.com'], web:null, ig:null, tier:'B', notes:'1 exemplaire par modèle. À partir de 115 MAD HT. Impression, pas broderie annoncée. Imprimeur, pas fabricant prouvé.'},
+  {id:'maroc-dtf', name:'Maroc DTF', cat:'caps', spec:'Personnalisation textile; impression DTF', addr:'Résidence Hay Zin Salam, rue 3, n°3, Hay Qods, Sidi Bernoussi, Casablanca 20610', zone:'Sidi Bernoussi', phones:['+212670282257'], emails:['contact@marocdtf.com'], web:null, ig:null, tier:'B', notes:'Minimum général 6 pièces. Remises dès 13, 37 et 76 pièces. Casquette non listée dans le catalogue principal.'},
+  {id:'yb-company', name:'YB Company', cat:'caps', spec:'Atelier textile B2B, sublimation, publicité par l\'objet, sacherie', addr:'ZI Moulay Rachid, lotissement Khaldia, rue 5, lot n°2, rez-de-chaussée, Casablanca', zone:'Moulay Rachid', phones:['+212522715720'], emails:['yb.company.maroc@gmail.com'], web:null, ig:null, tier:'C', notes:'Casquette, broderie et MOQ non publiés. Atelier de production textile B2B.'},
+  {id:'bramatex', name:'Bramatex', cat:'caps', spec:'Fabricant de vêtements professionnels et articles publicitaires', addr:'Hay El Oulfa, rue 159 n°41, groupe L, boulevard Oued Sebou, 20200 Casablanca', zone:'Oulfa', phones:['+212522933210','+212600080018'], emails:[], web:null, ig:null, tier:'C', notes:'Fabrication/gros et publicité par l\'objet. Casquette et MOQ non publiés.'},
+  {id:'madefil', name:'Madefil Textile', cat:'caps', spec:'Atelier de confection pour marques émergentes et établies', addr:'Zone industrielle Lahrawiyine, C18, Casablanca', zone:'Lahrawiyine', phones:['+212649431146','+212660908442'], emails:['madefiltextile@gmail.com'], web:null, ig:null, tier:'C', notes:'Production et finitions pour marques. Casquette et MOQ non publiés.'},
+  {id:'la-gadgeterie', name:'La-Gadgeterie', cat:'caps', spec:'Importateur/distributeur casquettes promotionnelles (aussi Rabat)', addr:'Derb Omar, 20000 Casablanca', zone:'Derb Omar', phones:['+212650038677'], emails:[], web:'la-gadgeterie.com', ig:null, tier:'B', notes:'MOQ non précisé.'},
+  {id:'maroc-objets-pub', name:'Maroc Objets Publicitaires', cat:'caps', spec:'Grossiste objets publicitaires, broderie de casquettes', addr:'Adresse non retrouvée', zone:'Casablanca', phones:[], emails:[], web:'maroc-objet.com', ig:null, tier:'B', notes:'Commande minimum de 50 pièces.'},
+
+  // ============ EMBROIDERY (27) ============
+  {id:'la-cheveche', name:'La Chevêche', cat:'embroidery', spec:'Broderie industrielle, piquage numérique, relief/3D, sérigraphie, transfert & gaufrage', addr:'Bd Chefchaouni, Lot 5-6, Km 11.5 (Route 110), Sidi Bernoussi / Aïn Sebaâ, 20250 Casablanca', zone:'Sidi Bernoussi', phones:['+212522358072','+212522341336'], emails:['contact@lacheveche.com','devis@lacheveche.com'], web:'lacheveche.com', ig:null, tier:'A', notes:'En activité depuis 1991. Piquage numérique complet en interne. Petites, moyennes et grandes séries. Broderie 3D CONFIRMÉE.'},
+  {id:'dany-brod', name:'Dany Brod', cat:'embroidery', spec:'Broderie industrielle, écussons tissés/brodés, vignettes & étiquettes', addr:'16 Lotissement Batoul, Zone Industrielle Lissasfa, 20190 Casablanca', zone:'Lissasfa', phones:['+212522891189'], emails:['danybrod@menara.ma'], web:null, ig:null, tier:'A', notes:'En activité depuis 1993. Combine broderie lourde avec étiquettes tissées et écussons personnalisés. SARL 50-99 employés.'},
+  {id:'casa-broderie-fz', name:'Casa Broderie by FZ', cat:'embroidery', spec:'Broderie assistée par ordinateur, casquettes personnalisées, broderie bouclette, cuir & logos', addr:'Lot H, Lotissement Rafia, Sidi Abderrahmane (Maârif / Anfa Ext.), 20000 Casablanca', zone:'Sidi Abderrahmane', phones:['+212630079000'], emails:['fzmessoudi@gmail.com'], web:null, ig:'@casabroderie', tier:'B', notes:'Machines multi-têtes et mono-tête (jusqu\'à 170×70 cm). Accepte prototypes uniques jusqu\'à séries moyennes. Google 4.3 (26 avis). 3D non confirmée.'},
+  {id:'brodwear', name:'BrodWear SARL', cat:'embroidery', spec:'Broderie industrielle, marquage de logo & découpe au laser', addr:'12 Rue Sabri Boujemâa, Appt. 6, Roches Noires / Belvédère, 20110 Casablanca', zone:'Roches Noires', phones:[], emails:[], web:null, ig:null, tier:'B', notes:'Facebook : Brodwear SARL. Découpe laser pour écussons appliqués et mousse 3D.'},
+  {id:'publiway', name:'Publi Way SARL', cat:'embroidery', spec:'Broderie professionnelle sur casquettes, textile épais & objets pub', addr:'127 Zone Industrielle Moulay Rachid, Rue N°3, 3ème étage, 20700 Casablanca', zone:'Moulay Rachid', phones:['+212522717172','+212660800942','+212674024599'], emails:['contact@publiway.ma'], web:'publiway.ma', ig:null, tier:'A', notes:'50-99 employés. Équipé pour séries B2B de couvre-chefs et vêtements.'},
+  {id:'brod-industrie', name:'Broderie Industrielle (Brod-Industrie)', cat:'embroidery', spec:'Broderie industrielle en gros & sur-mesure', addr:'Hay Moulay Abdallah, Rue 106, N°35/37, Aïn Chock, 20470 Casablanca', zone:'Aïn Chock', phones:['+212522501941'], emails:[], web:null, ig:null, tier:'A', notes:'Fondée en 1996. 1-9 employés. Horaires Google : lun-ven 8h-19h, sam 8h-13h.'},
+  {id:'lahlou-broderie', name:'Lahlou Broderie', cat:'embroidery', spec:'Broderie à l\'ordinateur, logos sur-mesure & séries industrielles/artisanales', addr:'Magasin N°27, Rue 78, Aïn Sebaâ / Hay Mohammadi, 20500 Casablanca', zone:'Aïn Sebaâ / Hay Mohammadi', phones:['+212654686049'], emails:[], web:null, ig:null, tier:'B', notes:'Google 4.9/5. Broderie informatique rapide. Lun-ven 9h-20h, sam 9h-18h. 3D non confirmée.'},
+  {id:'leika-services', name:'Leika Services', cat:'embroidery', spec:'Broderie industrielle sur casquettes, vêtements de travail & textiles épais', addr:'10 Rue Chrarda, RDC, Derb Loubila, Bourgogne (Maârif Ext.), Casablanca', zone:'Bourgogne', phones:['+212661460019'], emails:['contact@leikaservices.ma'], web:'leikaservices.ma', ig:null, tier:'A', notes:'Spécialiste vêtements de travail et couvre-chefs structurés.'},
+  {id:'itex', name:'ITEX (Département Broderie)', cat:'embroidery', spec:'Broderie industrielle intégrée, création de motifs & piquage', addr:'Km 9, Route d\'El Jadida, Zone Industrielle de Lissasfa, Hay Hassani, Casablanca', zone:'Lissasfa', phones:['+212522914890'], emails:['itex1@itex.ma'], web:'itex.ma', ig:null, tier:'A', notes:'Grande usine textile industrielle. Lignes dédiées broderie, coupe, emballage.'},
+  {id:'cib', name:'Compagnie Industrielle de Bonneterie (CIB)', cat:'embroidery', spec:'Broderie industrielle, sérigraphie & confection intégrée', addr:'Parc Industriel Tawfik, Route 1029, Zone Industrielle Sidi Maârouf, Casablanca', zone:'Sidi Maârouf', phones:['+212661112987'], emails:[], web:'cib.ma', ig:null, tier:'A', notes:'Site export (250 employés, 8 000 m²). Commandes B2B moyennes à grandes.'},
+  {id:'bermaille', name:'Bermaille', cat:'embroidery', spec:'Broderie industrielle & fabrication en gros', addr:'5 Boulevard du Fouarat, Hay Mohammadi, 20570 Casablanca', zone:'Hay Mohammadi', phones:['+212522601715','+212522604106'], emails:[], web:null, ig:null, tier:'A', notes:'Pôle textile/broderie de Hay Mohammadi. Même adresse que POLY CROWN (+212 5 22 60 17 15).'},
+  {id:'nice-brod', name:'Nice Brod', cat:'embroidery', spec:'Broderie industrielle & confection gros', addr:'Hay Mohammadi (Zone Fouarat), 20570 Casablanca', zone:'Hay Mohammadi', phones:['+212522600400','+212522600478'], emails:[], web:null, ig:null, tier:'A', notes:'Fondée en 1992. 20-49 employés. Capacité industrielle multi-têtes.'},
+  {id:'opmatis', name:'Opmatis Maroc', cat:'embroidery', spec:'Broderie industrielle & fabrication gros', addr:'K125 Route 110 (par Bd Chefchaouni), Km 12.5, Bât. 9, Sidi Bernoussi / Aïn Sebaâ, 20600 Casablanca', zone:'Sidi Bernoussi', phones:['+212522354171','+212522350226'], emails:[], web:null, ig:null, tier:'A', notes:'Site industriel sur le corridor Chefchaouni.'},
+  {id:'brodfashion', name:'Brodfashion', cat:'embroidery', spec:'Broderie industrielle & fabrication textile', addr:'Lotissement Rakbout, Rue 12, N°8, Douma, Hay Sidi Moumen / Aïn Sebaâ, Casablanca', zone:'Sidi Moumen', phones:['+212522701914'], emails:[], web:null, ig:null, tier:'A', notes:'Atelier industriel de 10-19 employés, commandes B2B.'},
+  {id:'broderie-service', name:'Broderie Service', cat:'embroidery', spec:'Broderie électronique / numérique sur-mesure & séries', addr:'Zone Industrielle Lahraouyine / Moulay Rachid, Casablanca', zone:'Lahraouyine', phones:['+212627225694'], emails:[], web:null, ig:null, tier:'B', notes:'Atelier flexible. Prototypes de marque et séries personnalisées.'},
+  {id:'master-brod', name:'Master-Brod', cat:'embroidery', spec:'Broderie industrielle', addr:'Bd Almaadane, Z.I. Secteur 5, Rue L zone ind. Est, 20100 Casablanca', zone:'Aïn Sebaâ', phones:['+212522664508'], emails:[], web:null, ig:null, tier:'A', notes:'SARL 1996. 20-49 employés. Capital 750 000 DH. RC 85861.'},
+  {id:'geniale-brod', name:'Geniale Brod', cat:'embroidery', spec:'Broderie industrielle', addr:'Hay Inara I (Aïn Chock), rue 10 n°19, Lot. Mouna, 20150 Casablanca', zone:'Aïn Chock', phones:['+212522500909','+212522500910'], emails:[], web:null, ig:null, tier:'A', notes:'20-50 employés. Capacité industrielle.'},
+  {id:'fadil-broderie', name:'Fadil Broderie', cat:'embroidery', spec:'Broderie', addr:'Centre commercial, 67 Rue Aziz Bellal, 20100 Casablanca', zone:'Maârif', phones:['+212664681867'], emails:[], web:null, ig:null, tier:'B', notes:'Peu d\'avis (3). Lun-sam 9h-20h.'},
+  {id:'broderie-maarif', name:'Broderie du Maarif', cat:'embroidery', spec:'Broderie', addr:'Place Puy de Rome, El Maarif, Casablanca', zone:'Maârif', phones:['+212653297180'], emails:[], web:null, ig:null, tier:'B', notes:'Boutique/atelier, 3 avis. Lun-sam 9h30-19h30.'},
+  {id:'piquage-broderie', name:'Piquage Broderie (Ayyache)', cat:'embroidery', spec:'Piquage, broderie', addr:'Hay Laalou, Rue 10 N 42 CD 04, 20450 Casablanca', zone:'Hay Laalou', phones:['+212622258026'], emails:[], web:null, ig:null, tier:'B', notes:'3 avis. Lun-ven 9h-18h, sam 9h-12h.'},
+  {id:'faiza-brod', name:'Faiza Brod', cat:'embroidery', spec:'Broderie', addr:'Route 110, Plateau N 2, 1er etage, KM 11,5 Bd Chefchaouni, Casablanca', zone:'Aïn Sebaâ', phones:['+212695276380'], emails:[], web:null, ig:null, tier:'B', notes:'Lun-ven 8h30-19h30, sam 8h-15h.'},
+  {id:'essmoon', name:'Essmoon (Atelier de broderie et personnalisation)', cat:'embroidery', spec:'Broderie et personnalisation', addr:'Non publiée (Casablanca)', zone:'Casablanca', phones:['+212605600072'], emails:[], web:null, ig:null, tier:'B', notes:'Fiche sans adresse précise ni avis — vérifier par téléphone.'},
+  {id:'le-personnalisateur', name:'Le Personnalisateur', cat:'embroidery', spec:'Personnalisation textile/objets (broderie non confirmée)', addr:'Centre commercial Riad, 1er etage, 57 Av. Lalla Yacout, angle Rue Mustapha El Maani, Casablanca', zone:'Centre-ville', phones:['+212663531717'], emails:[], web:null, ig:null, tier:'B', notes:'Google 5.0 (9 avis). À confirmer : broderie en interne ?'},
+  {id:'anobrod', name:'Anobrod', cat:'embroidery', spec:'Broderies, dentelles fab./gros', addr:'Hay Fouarat, rue 3 n 29 H.M, 20570 Casablanca', zone:'Hay Mohammadi', phones:[], emails:[], web:null, ig:null, tier:'C', notes:'Téléphone à récupérer. Casquette non explicite.'},
+  {id:'brotisse', name:'Brotisse', cat:'embroidery', spec:'Broderies, dentelles fab./gros', addr:'144 lotiss. Lina, Sidi Maarouf, 20520 Casablanca', zone:'Sidi Maarouf', phones:[], emails:[], web:null, ig:null, tier:'C', notes:'Seule fiche Sidi Maarouf en "broderie fab./gros".'},
+  {id:'brodeska', name:'Brodeska', cat:'embroidery', spec:'Broderies, dentelles fab./gros', addr:'Lot. Elhamra II, lot. 26 rue 9, Z.I. Ain Chock, 20470 Casablanca', zone:'Aïn Chock', phones:[], emails:[], web:null, ig:null, tier:'C', notes:'Deux fiches Telecontact — vérifier s\'il s\'agit d\'une ou deux entités.'},
+  {id:'mabroc', name:'Mabroc (Manufacture Marocaine de Broderie et de Confection)', cat:'embroidery', spec:'Fabrication de broderies/confection', addr:'Rue du Soldat Emile Brunet, Ain Borja, 20320 Casablanca', zone:'Ain Borja', phones:[], emails:[], web:null, ig:null, tier:'C', notes:'Fondée 1973. SARL, capital 10M MAD. Orientée linge de maison/tissus.'},
+
+  // ============ PACKAGING (18) ============
+  {id:'dual-print', name:'Dual Print', cat:'packaging', spec:'Boîtes carton sur-mesure (GC2, rigide greyboard, kraft), dorure à chaud, vernis UV sélectif, gaufrage, cartes de remerciement', addr:'Bd Ibnou Al Wanan, Hay Smara, Aïn Sebaâ, Casablanca', zone:'Aïn Sebaâ', phones:['+212770996668'], emails:['contact@dualprint.ma','dualprintmaroc@gmail.com'], web:'dualprint.ma', ig:null, tier:'A', notes:'Service packaging & impression complet.'},
+  {id:'packaging-casa', name:'Packaging Casablanca (WaWa Industrie)', cat:'packaging', spec:'Coffrets rigides aimantés prêt-à-porter, dorure à chaud, pelliculage mat, sacs et boîtes luxe sur-mesure', addr:'38 Rue Franche-Comté, Quartier Gauthier (Maârif Ext.), Casablanca', zone:'Gauthier', phones:['+212520347121','+212668688897'], emails:['casablancapackaging@gmail.com'], web:'packagingcasablanca.ma', ig:null, tier:'A', notes:'Boîtes rigides luxe prêtes à expédier + sur-mesure.'},
+  {id:'imprimi', name:'Imprimi.ma', cat:'packaging', spec:'Boîtes rigides de luxe avec couvercle, étuis pliants, cartes de remerciement vernis 3D, étiquettes & stickers', addr:'Lotissement Mauritanie, Lot 37, Quartier Industriel Sidi Bernoussi, 20600 Casablanca', zone:'Sidi Bernoussi', phones:['+212667585681','+212673488033'], emails:['contact@imprimi.ma'], web:'imprimi.ma', ig:null, tier:'A', notes:'Boîtes de luxe + cartes de remerciement vernis 3D.'},
+  {id:'kraftpack', name:'Kraftpack', cat:'packaging', spec:'Sacs en papier kraft ou blanc, boîtes en carton sur-mesure, sacs rigides haut de gamme', addr:'Lotissement Tassahoul, Rue 10, N°31 Bis, Quartier Bourgogne, 20050 Casablanca', zone:'Bourgogne', phones:['+212522225230','+212661852320','+212654723875'], emails:['fdiouri@gmail.com'], web:'kraftpack.ma', ig:null, tier:'A', notes:'Sacs kraft + boîtes personnalisées.'},
+  {id:'sodicap', name:'Sodicap', cat:'packaging', spec:'Imprimerie, cartonnage, boîtes personnalisées et façonnage carton', addr:'K011 Rue Houcine Ben Med Ahmed (ex Rue L), Zone Industrielle Est, Route 110 Km 11, Aïn Sebaâ / Sidi Bernoussi, 20600 Casablanca', zone:'Aïn Sebaâ', phones:['+212522352287','+212522357424','+212666921619','+212648464453'], emails:['Sodicapservice.c@gmail.com'], web:'sodicap.ma', ig:null, tier:'A', notes:'Impression carton industrielle.'},
+  {id:'cartonnage-makam', name:'Cartonnage Makam', cat:'packaging', spec:'Façonnage industriel de carton, transformation papier/carton, boîtes sur-mesure', addr:'5/6 Rue Caporal Driss Chbakou (ex Sergent Maginot), La Villette, 20320 Casablanca', zone:'La Villette', phones:['+212522618621','+212522618622'], emails:['cartmakam@hotmail.fr'], web:null, ig:null, tier:'A', notes:'Transformation industrielle de carton.'},
+  {id:'direct-print', name:'Direct Print', cat:'packaging', spec:'Impression offset, numérique petit/grand format, sérigraphie, PLV', addr:'Rue Fatima B. Mbarek Azlif (ex J), Lot 34, Quartier Industriel Sidi Bernoussi, 20600 Casablanca', zone:'Sidi Bernoussi', phones:['+212522350304'], emails:[], web:null, ig:null, tier:'A', notes:'Service d\'impression complet.'},
+  {id:'ilypack', name:'Ilypack', cat:'packaging', spec:'Boîtes e-commerce personnalisées, impression offset et numérique, packaging, étiquettes', addr:'Hay Safa, Lot 95, Rés. Safaa III, Mag. 25, Oulfa, 20200 Casablanca', zone:'Oulfa', phones:['+212669028735','+212654051972'], emails:[], web:null, ig:null, tier:'B', notes:'Spécialiste packaging e-commerce.'},
+  {id:'winpack', name:'Winpack', cat:'packaging', spec:'Boîtes et caisses en carton personnalisées, sachets imprimés, emballages papier et carton', addr:'62 Rue Al Wouroud (ex Roses), N°2, Hay Raha, 22000 Casablanca', zone:'Hay Raha', phones:['+212522394060','+212522365279','+212663724174'], emails:['winpack.errih@gmail.com'], web:null, ig:null, tier:'B', notes:'Boîtes carton personnalisées + sacs imprimés.'},
+  {id:'alyana', name:'Alyana Emballage', cat:'packaging', spec:'Caisses, boîtes en carton et solutions d\'emballage personnalisées en gros', addr:'160 Rue El Bakri, Derb Omar / 2 Rue Sidi Brahim, Casablanca', zone:'Derb Omar', phones:['+212522447556','+212522452871','+212660299233','+212614380004'], emails:['alyanahazan@gmail.com'], web:'alyanaemballage.ma', ig:null, tier:'B', notes:'Solutions emballage en gros.'},
+  {id:'afriquia-sacs', name:'Afriquia Sacs', cat:'packaging', spec:'Fabrication industrielle de sacs papier kraft et emballages carton/papier', addr:'72 Allée de Sidi Bernoussi, Sidi Bernoussi, 20600 Casablanca', zone:'Sidi Bernoussi', phones:['+212522353215','+212522664654'], emails:[], web:null, ig:null, tier:'A', notes:'Sacs papier kraft industriels.'},
+  {id:'cartonnages-artistiques', name:'Les Cartonnages Artistiques du Maroc', cat:'packaging', spec:'Transformation de cartons et papiers, boîtes et conditionnements sur-mesure', addr:'8 Rue Chakaïk Annouamane (ex Iris), Roches Noires / Belvédère, 20200 Casablanca', zone:'Roches Noires', phones:['+212522366232'], emails:[], web:null, ig:null, tier:'B', notes:'Transformation carton sur-mesure.'},
+  {id:'haber-print', name:'Haber Print', cat:'packaging', spec:'Imprimerie commerciale, carterie (cartes de remerciement, étiquettes volantes)', addr:'32 Rue de l\'Imam El Haramaine, Maârif, 20330 Casablanca', zone:'Maârif', phones:['+212522993996'], emails:[], web:null, ig:null, tier:'B', notes:'Impression commerciale + cartes de remerciement.'},
+  {id:'afribox', name:'Afribox', cat:'packaging', spec:'Emballages et conditionnements en carton et papier personnalisés', addr:'59 Bd Mohamed Zerktouni, 3ème étage, Appt. 8, Maârif / Gauthier, 20200 Casablanca', zone:'Maârif', phones:['+212664062949'], emails:[], web:null, ig:null, tier:'B', notes:'Packaging carton personnalisé.'},
+  {id:'packaging-maroc', name:'Packaging Maroc', cat:'packaging', spec:'Fabrication locale d\'emballages carton et boîtes personnalisées', addr:'Al Ouroud, Sidi Maârouf, Casablanca', zone:'Sidi Maârouf', phones:['+212652921347'], emails:[], web:null, ig:'@packaging.maroc', tier:'B', notes:'Fabrication locale de boîtes carton.'},
+  {id:'al-ekhlas', name:'Al Ekhlas', cat:'packaging', spec:'Importation, coupe, façonnage et transformation de papiers et cartons', addr:'122 Rue Boujemaa Sabri (ex Grébert), 1er étage, Appt. 6, Derb Omar, 20080 Casablanca', zone:'Derb Omar', phones:['+212626741915','+212619850111'], emails:[], web:null, ig:null, tier:'B', notes:'Transformation papier/carton.'},
+  {id:'abh-impression', name:'A.B.H Impression', cat:'packaging', spec:'Imprimerie offset et façonnage papier/carton (boîtes pliantes, encarts, carterie)', addr:'Hay Moulay Abdellah, Rue 196, N°57, Aïn Chock, Casablanca', zone:'Aïn Chock', phones:['+212522623311'], emails:[], web:null, ig:null, tier:'B', notes:'Impression offset + carton.'},
+  {id:'addoha', name:'Imprimerie Addoha', cat:'packaging', spec:'Imprimerie commerciale et édition (cartes de remerciement, étiquettes volantes, étuis)', addr:'Lot. Smara, Rue 1, N°78, Hay Mohammadi, Casablanca', zone:'Hay Mohammadi', phones:['+212522624132'], emails:[], web:null, ig:null, tier:'B', notes:'Imprimeur commercial + cartes.'},
+
+  // ============ TRIMS (16) ============
+  {id:'sweet-labels', name:'Sweet Labels Maroc', cat:'trims', spec:'Étiquettes tissées', addr:'Route 110 (Bd Chefchaouni), Lot. Saâda N°20, Beausite / Aïn Sebaâ, 20250 Casablanca', zone:'Aïn Sebaâ', phones:['+212522342626','+212522342620'], emails:[], web:null, ig:null, tier:'A', notes:'Spécialiste étiquettes tissées.'},
+  {id:'syf-rubans', name:'Syf Rubans', cat:'trims', spec:'Étiquettes tissées', addr:'402 Avenue Ali Yata (Beausite), Aïn Sebaâ, 20250 Casablanca', zone:'Aïn Sebaâ', phones:['+212522351326','+212522674540','+212662824948'], emails:[], web:null, ig:null, tier:'A', notes:'Étiquettes tissées + rubans.'},
+  {id:'espace-vignette', name:'Espace Vignette', cat:'trims', spec:'Étiquettes tissées', addr:'Route de Médiouna, Km 9.6, Douar Lahfaya, 20450 Casablanca', zone:'Route de Médiouna', phones:['+212522503253','+212661885429'], emails:['vignette@iam.net.ma'], web:null, ig:null, tier:'A', notes:'Étiquettes tissées.'},
+  {id:'la-griffe-labeling', name:'La Griffe Labeling Maroc', cat:'trims', spec:'Étiquettes tissées', addr:'106 Lotiss. Al Badr, 2ème étage, N°9, Sidi Bernoussi / Aïn Sebaâ, 20620 Casablanca', zone:'Sidi Bernoussi', phones:['+212522449568'], emails:[], web:null, ig:null, tier:'A', notes:'Étiquettes tissées.'},
+  {id:'nl7', name:'Nl7 Maroc', cat:'trims', spec:'Étiquettes tissées', addr:'10 Rue Mohamed Bahi (ex Claude Lorrain), Parc de la Ligue Arabe / Palmier, 20070 Casablanca', zone:'Palmier', phones:['+212522278927','+212522278961'], emails:[], web:null, ig:null, tier:'A', notes:'Étiquettes tissées.'},
+  {id:'futur-labels', name:'Futur Labels', cat:'trims', spec:'Étiquettes tissées', addr:'265 Boulevard Mohamed Zerktouni, Maârif, 20000 Casablanca', zone:'Maârif', phones:['+212522212151'], emails:[], web:null, ig:null, tier:'A', notes:'Étiquettes tissées.'},
+  {id:'nkm', name:'NKM', cat:'trims', spec:'Étiquettes tissées', addr:'Zone Industrielle Moulay Rachid, Rue 1, N°102, Hay Moulay Rachid, 20660 Casablanca', zone:'Moulay Rachid', phones:['+212522729277'], emails:['nkm.maroc@gmail.com'], web:null, ig:null, tier:'A', notes:'Étiquettes tissées.'},
+  {id:'fast-labels', name:'Fast Labels', cat:'trims', spec:'Étiquettes tissées', addr:'Hay Moulay Rachid (Ben M\'Sik), Imm. 10, N°6, 20660 Casablanca', zone:'Moulay Rachid', phones:[], emails:[], web:null, ig:null, tier:'A', notes:'Étiquettes tissées.'},
+  {id:'wijedan', name:'Wijedan Accessoires', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'Rue Rguibate (ex Adam), Bd Sour Jdid, Magasin 5/6, Ancienne Médina / Centre, Casablanca', zone:'Ancienne Médina', phones:['+212522200028'], emails:['info@wijedanaccessoires.com'], web:'wijedanaccessoires.com', ig:null, tier:'A', notes:'Cuir & bouclerie.'},
+  {id:'mat-accessoires', name:'MAT Accessoires', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'Magasin N°8, Rue de Strasbourg, Derb Omar / Showroom Belvédère, Casablanca', zone:'Derb Omar', phones:['+212601537197'], emails:['contact@mataccessoires.com'], web:'mataccessoires.com', ig:null, tier:'A', notes:'Cuir & bouclerie.'},
+  {id:'centrale-cuirs', name:'Centrale des Cuirs et Crépins', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'24 Rue Abdelkrim Diouri, Derb Omar, 20080 Casablanca', zone:'Derb Omar', phones:['+212522220302'], emails:[], web:null, ig:null, tier:'A', notes:'Cuir en gros.'},
+  {id:'facomar', name:'Facomar (Fournitures et Accessoires de Confection)', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'12 Rue Mhamed El Baamrani (ex Somme), Bur. 16, 2ème ét., Derb Omar, 20080 Casablanca', zone:'Derb Omar', phones:['+212522448397','+212522301637'], emails:[], web:null, ig:null, tier:'A', notes:'Fournitures de couture & bouclerie.'},
+  {id:'passementerie-derb-omar', name:'Passementerie Derb Omar', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'41 Rue de Strasbourg, Kissariat Zaitouna N°10, Derb Omar, Casablanca', zone:'Derb Omar', phones:['+212522540730'], emails:[], web:null, ig:null, tier:'A', notes:'Mercerie en gros.'},
+  {id:'maison-miyara', name:'Maison Miyara', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'Passage des Souks (Mamar Al Aswaq) N°5, Derb Omar, Casablanca', zone:'Derb Omar', phones:['+212522541063','+212639666317'], emails:[], web:'maisonmiyara.ma', ig:'@maison.miyara', tier:'A', notes:'Cuir & bouclerie.'},
+  {id:'omar-elmelliani', name:'Ets Omar ElMeliani', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'111 Rue Mohamed Smiha, Derb Omar, Casablanca', zone:'Derb Omar', phones:['+212522313574'], emails:[], web:null, ig:null, tier:'A', notes:'Cuir en gros.'},
+  {id:'anfa-cuir-plus', name:'Anfa Cuir Plus (Ets Khalfi)', cat:'trims', spec:'Cuir & Bouclerie/Mercerie', addr:'167–186 Rue Ibn Fariss (ex Mont Blanc), Maârif, 20330 Casablanca', zone:'Maârif', phones:[], emails:['info@anfacuirplus.com'], web:'anfacuirplus.com', ig:null, tier:'A', notes:'Cuir & bouclerie.'},
+
+  // ============ FABRIC (4) ============
+  {id:'mkmtex', name:'MKMTEX', cat:'fabric', spec:'Grossiste textile (coton lourd, tissu suède)', addr:'55 Rue de Strasbourg, Kissariat Smires, Derb Omar, 20090 Casablanca', zone:'Derb Omar', phones:[], emails:['mkmtex@gmail.com'], web:'mkmtex.ma', ig:null, tier:'F', notes:'Source possible pour coton lourd ou suède. Gabardine lourde, velours côtelé, faux suède en rouleaux.'},
+  {id:'benartitex', name:'Benartitex', cat:'fabric', spec:'Grossiste textile', addr:'133 Rue Mohamed Smiha, Derb Omar, Casablanca', zone:'Derb Omar', phones:[], emails:[], web:null, ig:null, tier:'F', notes:'Mentionné dans les conseils de sourcing — grossiste Derb Omar.'},
+  {id:'fourniture-derb-omar', name:'Fourniture Textile Derb Omar', cat:'fabric', spec:'Fournitures textiles (tissu & mercerie)', addr:'41 rue de Strasbourg, Derb Omar, 20080 Casablanca', zone:'Derb Omar', phones:['+212601537197','+212600690805'], emails:[], web:null, ig:null, tier:'F', notes:'Moins de 10 employés. Demander pour mercerie et tissu.'},
+  {id:'texweld', name:'TEXWELD TISSU', cat:'fabric', spec:'Grossiste textile', addr:'Derb Omar / Kissariat Smires, Casablanca', zone:'Derb Omar', phones:[], emails:[], web:null, ig:null, tier:'F', notes:'Grossiste textile vérifié. Fourniture casquettes/couvre-chefs non prouvée.'}
+];
+
+// ============================================
+// STATE
+// ============================================
+const state = {
+  currentCategory: null,
+  search: '',
+  tier: 'all',
+  status: 'all',
+  zone: 'all',
+  favoritesOnly: false,
+  confirmedOnly: false,
+  userData: {},
+  customSuppliers: []
+};
+
+const STORAGE_KEY = 'sorba_suppliers_v2';
+const CUSTOM_KEY = 'sorba_custom_suppliers_v2';
+const FAV_KEY = 'sorba_favorites_v2';
+
+// ============================================
+// STORAGE
+// ============================================
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state.userData = JSON.parse(saved);
+    const custom = localStorage.getItem(CUSTOM_KEY);
+    if (custom) state.customSuppliers = JSON.parse(custom);
+    const favs = localStorage.getItem(FAV_KEY);
+    if (favs) {
+      const favArr = JSON.parse(favs);
+      favArr.forEach(id => {
+        if (!state.userData[id]) state.userData[id] = { moq:'', price:'', status:'new', confirmed:false, userNotes:'', favorite:true };
+        else state.userData[id].favorite = true;
+      });
+    }
+  } catch (e) { console.error('Chargement échoué:', e); }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.userData));
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(state.customSuppliers));
+    const favs = Object.keys(state.userData).filter(id => state.userData[id].favorite);
+    localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+  } catch (e) { console.error('Sauvegarde échouée:', e); }
+}
+
+function getUD(id) {
+  if (!state.userData[id]) {
+    state.userData[id] = { moq:'', price:'', status:'new', confirmed:false, userNotes:'', favorite:false };
+  }
+  return state.userData[id];
+}
+
+function getAllSuppliers() {
+  return SUPPLIERS.concat(state.customSuppliers);
+}
+
+// ============================================
+// HELPERS
+// ============================================
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function normPhone(p) {
+  if (!p) return null;
+  let d = String(p).replace(/[^\d]/g, '');
+  if (!d) return null;
+  if (d.startsWith('0')) d = d.slice(1);
+  if (!d.startsWith('212')) d = '212' + d;
+  return '+' + d;
+}
+function isMobile(p) {
+  if (!p) return false;
+  const d = String(p).replace(/[^\d]/g, '');
+  if (d.length < 4) return false;
+  const idx = d.startsWith('212') ? 3 : (d.startsWith('0') ? 1 : 0);
+  const c = d[idx];
+  return c === '6' || c === '7';
+}
+function formatPhone(p) {
+  const n = normPhone(p);
+  if (!n) return '';
+  if (n.length === 13) return '+212 ' + n.slice(4,7) + ' ' + n.slice(7,9) + ' ' + n.slice(9,11) + ' ' + n.slice(11);
+  return n;
+}
+
+// ============================================
+// SMART WHATSAPP MESSAGES BY CATEGORY
+// ============================================
+function getWhatsAppMessage(s) {
+  const cat = s.cat;
+  const templates = {
+    caps: `Bonjour ${s.name}, je vous contacte de la part de SORBA (marque de casquettes premium à Casablanca). Je cherche un fabricant pour un projet de casquettes en coton lourd/suède avec broderie 3D. Seriez-vous disponible pour échanger sur les quantités minimum et les délais ? Merci !`,
+    embroidery: `Bonjour ${s.name}, je vous contacte de la part de SORBA (marque de casquettes premium à Casablanca). Je recherche un atelier de broderie pour des casquettes en coton lourd avec broderie 3D/puff. Pouvons-nous discuter de vos capacités et tarifs ? Merci !`,
+    packaging: `Bonjour ${s.name}, je vous contacte de la part de SORBA (marque de casquettes premium à Casablanca). Je cherche un partenaire pour des boîtes rigides de luxe, dorure à chaud et cartes de remerciement. Seriez-vous disponible pour un devis ? Merci !`,
+    trims: `Bonjour ${s.name}, je vous contacte de la part de SORBA (marque de casquettes premium à Casablanca). Je recherche des étiquettes tissées personnalisées et des accessoires en cuir pour mes casquettes. Pouvons-nous échanger ? Merci !`,
+    fabric: `Bonjour ${s.name}, je vous contacte de la part de SORBA (marque de casquettes premium à Casablanca). Je cherche un grossiste en coton lourd, gabardine et velours côtelé pour la fabrication de casquettes. Quelles sont vos disponibilités et conditions ? Merci !`
+  };
+  return templates[cat] || templates.caps;
+}
+
+// ============================================
+// ICONS
+// ============================================
+const ICONS = {
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.347-.347.52-.52.174-.174.232-.298.347-.497.115-.199.057-.373-.014-.522-.072-.15-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>',
+  call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>',
+  ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+  maps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
+};
+
+// ============================================
+// RENDER CATEGORIES
+// ============================================
+function renderCategories() {
+  const grid = document.getElementById('catGrid');
+  const cats = Object.keys(CATEGORIES);
+  const all = getAllSuppliers();
+  grid.innerHTML = cats.map(catKey => {
+    const cat = CATEGORIES[catKey];
+    const suppliers = all.filter(s => s.cat === catKey);
+    return `
+      <div class="cat-card" data-cat="${catKey}" onclick="openCategory('${catKey}')">
+        <div class="cat-card-head">
+          <div class="cat-icon">${cat.icon}</div>
+          <div style="text-align:right;">
+            <div class="cat-count">${suppliers.length}</div>
+            <div class="cat-count-label">fournisseurs</div>
+          </div>
+        </div>
+        <div>
+          <h3 class="cat-name">${cat.name}</h3>
+          <p class="cat-desc">${cat.desc}</p>
+        </div>
+        <div class="cat-cta">Voir la liste ${ICONS.arrow}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================
+// RENDER CARD
+// ============================================
+function renderCard(s) {
+  const ud = getUD(s.id);
+  const phones = s.phones || [];
+
+  const mobilePhone = phones.find(p => isMobile(p));
+  const waBtn = mobilePhone ? (() => {
+    const wa = normPhone(mobilePhone).replace('+', '');
+    const msg = encodeURIComponent(getWhatsAppMessage(s));
+    return `<a href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener" class="contact-btn btn-wa-c" title="WhatsApp">${ICONS.wa}<span class="btn-label">WhatsApp</span></a>`;
+  })() : '';
+
+  const callBtn = phones.length > 0 ? (() => {
+    const phone = normPhone(phones[0]);
+    return `<a href="tel:${phone}" class="contact-btn btn-call" title="Appeler">${ICONS.call}<span class="btn-label">Appeler</span></a>`;
+  })() : '';
+
+  const emailBtn = (s.emails && s.emails.length > 0) ? (() => {
+    const subject = encodeURIComponent(`Projet casquettes SORBA - ${s.name}`);
+    const body = encodeURIComponent(getWhatsAppMessage(s).replace(/\n/g, '\n\n'));
+    return `<a href="mailto:${s.emails[0]}?subject=${subject}&body=${body}" class="contact-btn btn-email" title="Email">${ICONS.mail}<span class="btn-label">Email</span></a>`;
+  })() : '';
+
+  const webBtn = s.web ? (() => {
+    const url = s.web.startsWith('http') ? s.web : `https://${s.web}`;
+    return `<a href="${url}" target="_blank" rel="noopener" class="contact-btn btn-web" title="${s.web}">${ICONS.web}<span class="btn-label">Web</span></a>`;
+  })() : '';
+
+  const igBtn = s.ig ? (() => {
+    const handle = s.ig.replace('@', '');
+    return `<a href="https://instagram.com/${handle}" target="_blank" rel="noopener" class="contact-btn btn-ig" title="Instagram">${ICONS.ig}<span class="btn-label">Insta</span></a>`;
+  })() : '';
+
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + ' ' + s.addr + ' Casablanca')}`;
+  const mapsBtn = `<a href="${mapsUrl}" target="_blank" rel="noopener" class="contact-btn btn-maps" title="Google Maps">${ICONS.maps}<span class="btn-label">Maps</span></a>`;
+
+  const phoneList = phones.length > 0 ? `<div class="phone-list">📞 <strong>${phones.map(p => formatPhone(p)).join(' · ')}</strong></div>` : '';
+
+  return `
+    <div class="card ${ud.confirmed ? 'confirmed' : ''}" data-id="${esc(s.id)}" data-status="${esc(ud.status)}" data-cat="${esc(s.cat)}">
+      <div class="card-head">
+        <span class="tier-badge tier-${esc(s.tier)}">${TIER_LABELS[s.tier] || s.tier}</span>
+        ${s.zone ? `<span class="zone-chip">${esc(s.zone)}</span>` : ''}
+        ${ud.confirmed ? '<span class="confirmed-badge">✓</span>' : ''}
+        <button class="fav-btn ${ud.favorite ? 'active' : ''}" data-action="fav" title="Favori">★</button>
+      </div>
+      <h3 class="card-name">${esc(s.name)}</h3>
+      <div class="card-specialty">${esc(s.spec)}</div>
+      <div class="card-address">${ICONS.pin}<span>${esc(s.addr)}</span></div>
+      <div class="contact-row">
+        ${waBtn}${callBtn}${emailBtn}${webBtn}${igBtn}${mapsBtn}
+      </div>
+      ${phoneList}
+      ${s.notes ? `<div class="card-notes">${esc(s.notes)}</div>` : ''}
+      <div class="editable">
+        <div class="field">
+          <label>MOQ</label>
+          <input type="text" data-field="moq" value="${esc(ud.moq)}" placeholder="Ex : 50">
+        </div>
+        <div class="field">
+          <label>Prix / unité</label>
+          <input type="text" data-field="price" value="${esc(ud.price)}" placeholder="Ex : 65 DH">
+        </div>
+        <div class="field field-full">
+          <label>Statut</label>
+          <select data-field="status" class="status-select status-${esc(ud.status)}">
+            <option value="new" ${ud.status==='new'?'selected':''}>Nouveau</option>
+            <option value="contacted" ${ud.status==='contacted'?'selected':''}>Contacté</option>
+            <option value="sample-requested" ${ud.status==='sample-requested'?'selected':''}>Échantillon demandé</option>
+            <option value="sample-received" ${ud.status==='sample-received'?'selected':''}>Échantillon reçu</option>
+            <option value="quoted" ${ud.status==='quoted'?'selected':''}>Devis reçu</option>
+            <option value="ordered" ${ud.status==='ordered'?'selected':''}>Commandé</option>
+            <option value="rejected" ${ud.status==='rejected'?'selected':''}>Rejeté</option>
+          </select>
+        </div>
+        <div class="field field-full">
+          <label>Notes</label>
+          <textarea data-field="userNotes" placeholder="Vos notes...">${esc(ud.userNotes)}</textarea>
+        </div>
+      </div>
+      <button class="confirm-btn ${ud.confirmed ? 'confirmed' : ''}" data-action="confirm">
+        ${ud.confirmed ? '✓ Confirmé' : 'Marquer confirmé'}
+      </button>
+    </div>
+  `;
+}
+
+// ============================================
+// FILTER & RENDER
+// ============================================
+function getFiltered() {
+  const q = state.search.trim().toLowerCase();
+  const all = getAllSuppliers();
+  return all.filter(s => {
+    if (state.currentCategory && s.cat !== state.currentCategory) return false;
+    if (state.tier !== 'all' && s.tier !== state.tier) return false;
+    if (state.zone !== 'all' && (s.zone || '').toLowerCase() !== state.zone.toLowerCase()) return false;
+    const ud = getUD(s.id);
+    if (state.status !== 'all' && ud.status !== state.status) return false;
+    if (state.favoritesOnly && !ud.favorite) return false;
+    if (state.confirmedOnly && !ud.confirmed) return false;
+    if (q) {
+      const hay = [s.name, s.spec, s.addr, s.zone, s.notes, (s.emails||[]).join(' ')].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderSuppliers() {
+  const list = getFiltered();
+  const grid = document.getElementById('grid');
+  document.getElementById('resultCount').textContent = list.length;
+  if (state.currentCategory) {
+    const catCount = getAllSuppliers().filter(s => s.cat === state.currentCategory).length;
+    document.getElementById('viewTitleCount').textContent = `${list.length} / ${catCount}`;
+  }
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty"><h3>Aucun fournisseur ne correspond</h3><p>Essayez de modifier la recherche ou les filtres.</p></div>`;
+  } else {
+    grid.innerHTML = list.map(renderCard).join('');
+  }
+  updateStats();
+}
+
+// ============================================
+// NAVIGATION
+// ============================================
+function openCategory(catKey) {
+  state.currentCategory = catKey;
+  state.search = '';
+  state.tier = 'all';
+  state.status = 'all';
+  state.zone = 'all';
+  state.favoritesOnly = false;
+  state.confirmedOnly = false;
+
+  document.getElementById('viewTitleText').textContent = CATEGORIES[catKey].name;
+  document.getElementById('search').value = '';
+  document.querySelectorAll('#tierPills .pill').forEach(p => p.classList.toggle('active', p.dataset.tier === 'all'));
+  document.querySelectorAll('#statusPills .pill').forEach(p => p.classList.toggle('active', p.dataset.status === 'all'));
+  document.getElementById('zoneSelect').value = 'all';
+  document.getElementById('favFilterBtn').classList.remove('active');
+  document.getElementById('confirmedFilterBtn').classList.remove('active');
+
+  document.getElementById('view-categories').classList.remove('active');
+  document.getElementById('view-suppliers').classList.add('active');
+  renderSuppliers();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToCategories() {
+  state.currentCategory = null;
+  document.getElementById('view-suppliers').classList.remove('active');
+  document.getElementById('view-categories').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================
+// STATS
+// ============================================
+function updateStats() {
+  let contacted = 0, sampleReq = 0, quoted = 0, confirmed = 0;
+  getAllSuppliers().forEach(s => {
+    const ud = getUD(s.id);
+    if (ud.status !== 'new') contacted++;
+    if (ud.status === 'sample-requested') sampleReq++;
+    if (ud.status === 'quoted') quoted++;
+    if (ud.confirmed) confirmed++;
+  });
+  document.getElementById('statTotal').textContent = getAllSuppliers().length;
+  document.getElementById('statContacted').textContent = contacted;
+  document.getElementById('statSampleReq').textContent = sampleReq;
+  document.getElementById('statQuoted').textContent = quoted;
+  document.getElementById('statConfirmed').textContent = confirmed;
+}
+
+// ============================================
+// TOAST
+// ============================================
+let toastTimer = null;
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + (type === 'err' ? 'toast-err' : 'toast-ok');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2400);
+}
+
+// ============================================
+// FIELD UPDATE + FIREBASE SYNC
+// ============================================
+function updateField(id, field, value) {
+  const ud = getUD(id);
+  ud[field] = value;
+  saveState();
+  updateStats();
+  const supplier = getAllSuppliers().find(s => s.id === id);
+  if (supplier && window.saveSupplierToCloud) window.saveSupplierToCloud(supplier, ud);
+}
+
+window.applyCloudData = function(id, data) {
+  const supplierFields = ['name','cat','tier','spec','addr','zone','phones','emails','web','ig','notes'];
+  const supplierData = { id: String(id) };
+  supplierFields.forEach(field => { if (data[field] !== undefined) supplierData[field] = data[field]; });
+  if (supplierData.name) {
+    const existing = SUPPLIERS.find(s => String(s.id) === String(id));
+    if (existing) Object.assign(existing, supplierData);
+    else {
+      const customIndex = state.customSuppliers.findIndex(s => String(s.id) === String(id));
+      if (customIndex >= 0) state.customSuppliers[customIndex] = { ...state.customSuppliers[customIndex], ...supplierData };
+      else state.customSuppliers.push(supplierData);
+    }
+  }
+  if (!state.userData[id]) state.userData[id] = { moq:'', price:'', status:'new', confirmed:false, userNotes:'', favorite:false };
+  ['moq','price','status','confirmed','userNotes','favorite'].forEach(field => {
+    if (data[field] !== undefined) state.userData[id][field] = data[field];
+  });
+  try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(state.customSuppliers)); } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.userData)); } catch(e) {}
+  populateZones();
+  renderCategories();
+  if (document.getElementById('view-suppliers').classList.contains('active')) {
+    renderSuppliers();
+  }
+  updateStats();
+};
+
+// ============================================
+// ZONES POPULATION
+// ============================================
+function populateZones() {
+  const sel = document.getElementById('zoneSelect');
+  const zones = new Set();
+  getAllSuppliers().forEach(s => { if (s.zone) zones.add(s.zone); });
+  const sorted = Array.from(zones).sort();
+  sel.innerHTML = '<option value="all">Tous</option>' + sorted.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('');
+}
+
+// ============================================
+// CSV EXPORT
+// ============================================
+function exportCSV() {
+  const headers = ['ID','Nom','Catégorie','Niveau','Spécialité','Adresse','Quartier','Téléphones','Emails','Site Web','Instagram','Notes Source','MOQ','Prix','Statut','Confirmé','Notes Utilisateur','Favori'];
+  const rows = getAllSuppliers().map(s => {
+    const ud = getUD(s.id);
+    const catLabel = CATEGORIES[s.cat]?.name || s.cat;
+    return [s.id, s.name, catLabel, TIER_LABELS[s.tier]||s.tier, s.spec, s.addr, s.zone || '', (s.phones||[]).join(' / '), (s.emails||[]).join(' / '), s.web || '', s.ig || '', s.notes || '', ud.moq, ud.price, ud.status, ud.confirmed ? 'Oui' : 'Non', ud.userNotes, ud.favorite ? 'Oui' : 'Non']
+      .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+  });
+  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sorba-fournisseurs-${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast(`✓ ${getAllSuppliers().length} fournisseurs exportés en CSV`);
+}
+
+// ============================================
+// JSON BACKUP / RESTORE
+// ============================================
+function backupJSON() {
+  const data = {
+    version: '2.0',
+    exportedAt: new Date().toISOString(),
+    userData: state.userData,
+    customSuppliers: state.customSuppliers
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sorba-backup-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('✓ Sauvegarde JSON téléchargée');
+}
+
+function restoreJSON() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.userData) state.userData = { ...state.userData, ...data.userData };
+        if (data.customSuppliers) state.customSuppliers = data.customSuppliers;
+        saveState();
+        if (window.seedSupplierDirectoryToCloud) window.seedSupplierDirectoryToCloud(getAllSuppliers(), state.userData);
+        populateZones();
+        renderCategories();
+        if (state.currentCategory) renderSuppliers();
+        updateStats();
+        toast('✓ Sauvegarde restaurée avec succès');
+      } catch (err) {
+        toast('⚠️ Fichier JSON invalide', 'err');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// ============================================
+// ADD SUPPLIER MODAL
+// ============================================
+function openAddModal() {
+  document.getElementById('addModal').classList.add('open');
+}
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('open');
+  ['mName','mSpec','mAddr','mZone','mPhone','mEmail','mWeb','mNotes'].forEach(id => document.getElementById(id).value = '');
+}
+function saveNewSupplier() {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) { toast('⚠️ Le nom est obligatoire', 'err'); return; }
+  const id = 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+  const newSupplier = {
+    id,
+    name,
+    cat: document.getElementById('mCat').value,
+    tier: document.getElementById('mTier').value,
+    spec: document.getElementById('mSpec').value.trim() || '—',
+    addr: document.getElementById('mAddr').value.trim() || '—',
+    zone: document.getElementById('mZone').value.trim() || '',
+    phones: document.getElementById('mPhone').value.trim() ? [document.getElementById('mPhone').value.trim()] : [],
+    emails: document.getElementById('mEmail').value.trim() ? [document.getElementById('mEmail').value.trim()] : [],
+    web: document.getElementById('mWeb').value.trim() || null,
+    ig: null,
+    notes: document.getElementById('mNotes').value.trim() || ''
+  };
+  state.customSuppliers.push(newSupplier);
+  saveState();
+  if (window.saveSupplierToCloud) window.saveSupplierToCloud(newSupplier, getUD(id));
+  populateZones();
+  renderCategories();
+  if (state.currentCategory) renderSuppliers();
+  updateStats();
+  closeAddModal();
+  toast(`✓ ${name} ajouté (${getAllSuppliers().length} fournisseurs)`);
+}
+
+// ============================================
+// GLOBAL SEARCH ON LANDING
+// ============================================
+let globalSearchTimer = null;
+function handleGlobalSearch(q) {
+  clearTimeout(globalSearchTimer);
+  globalSearchTimer = setTimeout(() => {
+    q = q.trim().toLowerCase();
+    if (!q) {
+      renderCategories();
+      return;
+    }
+    const all = getAllSuppliers();
+    const results = all.filter(s => {
+      const hay = [s.name, s.spec, s.addr, s.zone, s.notes, (s.emails||[]).join(' '), CATEGORIES[s.cat]?.name || ''].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+    // Navigate to supplier view with all categories but filtered
+    state.currentCategory = null;
+    state.search = q;
+    document.getElementById('viewTitleText').textContent = `Recherche : "${q}"`;
+    document.getElementById('view-categories').classList.remove('active');
+    document.getElementById('view-suppliers').classList.add('active');
+    document.getElementById('search').value = q;
+    document.getElementById('grid').innerHTML = results.length
+      ? results.map(renderCard).join('')
+      : `<div class="empty"><h3>Aucun résultat</h3><p>Aucun fournisseur ne correspond à "${esc(q)}".</p></div>`;
+    document.getElementById('resultCount').textContent = results.length;
+    document.getElementById('viewTitleCount').textContent = `${results.length} / ${all.length}`;
+  }, 250);
+}
+
+// ============================================
+// INIT
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  setTimeout(() => {
+    if (window.seedSupplierDirectoryToCloud) window.seedSupplierDirectoryToCloud(getAllSuppliers(), state.userData);
+  }, 1000);
+  populateZones();
+  renderCategories();
+  updateStats();
+
+  // Guide toggle
+  document.getElementById('guideToggle').addEventListener('click', () => {
+    const body = document.getElementById('guideBody');
+    const arrow = document.getElementById('guideArrow');
+    body.classList.toggle('open');
+    arrow.textContent = body.classList.contains('open') ? '▾' : '▸';
+  });
+
+  // Global search
+  const gs = document.getElementById('globalSearch');
+  const gc = document.getElementById('globalClear');
+  gs.addEventListener('input', e => {
+    handleGlobalSearch(e.target.value);
+    gc.classList.toggle('show', e.target.value.length > 0);
+  });
+  gc.addEventListener('click', () => {
+    gs.value = '';
+    gc.classList.remove('show');
+    backToCategories();
+    renderCategories();
+  });
+
+  // Back
+  document.getElementById('backBtn').addEventListener('click', backToCategories);
+
+  // Search in supplier view
+  document.getElementById('search').addEventListener('input', e => {
+    state.search = e.target.value;
+    renderSuppliers();
+  });
+
+  // Tier pills
+  document.querySelectorAll('#tierPills .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#tierPills .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      state.tier = p.dataset.tier;
+      renderSuppliers();
+    });
+  });
+
+  // Status pills
+  document.querySelectorAll('#statusPills .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#statusPills .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      state.status = p.dataset.status;
+      renderSuppliers();
+    });
+  });
+
+  // Zone select
+  document.getElementById('zoneSelect').addEventListener('change', e => {
+    state.zone = e.target.value;
+    renderSuppliers();
+  });
+
+  // Favorites filter
+  document.getElementById('favFilterBtn').addEventListener('click', e => {
+    state.favoritesOnly = !state.favoritesOnly;
+    e.target.classList.toggle('active', state.favoritesOnly);
+    renderSuppliers();
+  });
+
+  document.getElementById('confirmedFilterBtn').addEventListener('click', e => {
+    state.confirmedOnly = !state.confirmedOnly;
+    e.target.classList.toggle('active', state.confirmedOnly);
+    renderSuppliers();
+  });
+
+  // Grid delegation
+  const grid = document.getElementById('grid');
+
+  grid.addEventListener('input', e => {
+    const card = e.target.closest('.card');
+    const field = e.target.dataset.field;
+    if (!card || !field || field === 'status') return;
+    updateField(card.dataset.id, field, e.target.value);
+  });
+
+  grid.addEventListener('change', e => {
+    const card = e.target.closest('.card');
+    const field = e.target.dataset.field;
+    if (!card || field !== 'status') return;
+    updateField(card.dataset.id, 'status', e.target.value);
+    e.target.className = 'status-select status-' + e.target.value;
+    card.dataset.status = e.target.value;
+  });
+
+  grid.addEventListener('click', e => {
+    const favBtn = e.target.closest('[data-action="fav"]');
+    if (favBtn) {
+      const card = favBtn.closest('.card');
+      const ud = getUD(card.dataset.id);
+      ud.favorite = !ud.favorite;
+      saveState();
+      favBtn.classList.toggle('active', ud.favorite);
+      const supplier = getAllSuppliers().find(s => s.id === card.dataset.id);
+      if (supplier && window.saveSupplierToCloud) window.saveSupplierToCloud(supplier, ud);
+      return;
+    }
+    const btn = e.target.closest('[data-action="confirm"]');
+    if (!btn) return;
+    const card = btn.closest('.card');
+    const ud = getUD(card.dataset.id);
+    ud.confirmed = !ud.confirmed;
+    saveState();
+    btn.classList.toggle('confirmed', ud.confirmed);
+    btn.textContent = ud.confirmed ? '✓ Confirmé' : 'Marquer confirmé';
+    card.classList.toggle('confirmed', ud.confirmed);
+    updateStats();
+    const supplier = getAllSuppliers().find(s => s.id === card.dataset.id);
+    if (supplier && window.saveSupplierToCloud) window.saveSupplierToCloud(supplier, ud);
+    if (ud.confirmed) toast('✓ Fournisseur confirmé');
+  });
+
+  // Header buttons
+  document.getElementById('exportBtn').addEventListener('click', exportCSV);
+  document.getElementById('backupBtn').addEventListener('click', backupJSON);
+  document.getElementById('restoreBtn').addEventListener('click', restoreJSON);
+  document.getElementById('addBtn').addEventListener('click', openAddModal);
+
+  // Modal
+  document.getElementById('modalClose').addEventListener('click', closeAddModal);
+  document.getElementById('modalCancel').addEventListener('click', closeAddModal);
+  document.getElementById('modalSave').addEventListener('click', saveNewSupplier);
+  document.getElementById('addModal').addEventListener('click', e => {
+    if (e.target.id === 'addModal') closeAddModal();
+  });
+});
+
+// Expose openCategory globally
+window.openCategory = openCategory;
+</script>
+
+</body>
+</html>
